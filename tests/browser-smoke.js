@@ -226,15 +226,22 @@ async function main() {
       title: '格物童趣 ， 小学科学实验与科普平台'
     });
 
-    const fontFamilies = await evaluate(client, `({
+    const fontFamilies = await evaluate(client, `(async()=>{
+      await document.fonts.load('700 16px NotoSansSite');
+      return {
       body:getComputedStyle(document.body).fontFamily,
       heading:getComputedStyle(document.querySelector('#app h1, #app h2, #app h3')).fontFamily,
       button:getComputedStyle(document.querySelector('button')).fontFamily,
-      loaded:document.fonts.check('800 16px NotoSansSite')
-    })`);
+      headingWeight:getComputedStyle(document.querySelector('#app h1, #app h2, #app h3')).fontWeight,
+      heroWeight:getComputedStyle(document.querySelector('.hero h1')).fontWeight,
+      loaded:document.fonts.check('700 16px NotoSansSite')
+      };
+    })()`);
     assert.match(fontFamilies.body, /NotoSansSite/);
     assert.match(fontFamilies.heading, /NotoSansSite/);
     assert.match(fontFamilies.button, /NotoSansSite/);
+    assert.equal(fontFamilies.headingWeight, '700');
+    assert.equal(fontFamilies.heroWeight, '700');
     assert.equal(fontFamilies.loaded, true);
 
     const desktopNav = await evaluate(client, `(()=>{
