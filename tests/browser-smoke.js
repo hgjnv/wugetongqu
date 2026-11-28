@@ -220,6 +220,21 @@ async function main() {
       title: '格物童趣 ， 小学科学实验与科普平台'
     });
 
+    const mobileNav = await evaluate(client, `(()=>{
+      const nav=document.getElementById('mobileNav');
+      const rect=nav.getBoundingClientRect();
+      return {
+        display:getComputedStyle(nav).display,
+        position:getComputedStyle(nav).position,
+        bottom:Math.round(innerHeight-rect.bottom),
+        height:Math.round(rect.height)
+      };
+    })()`);
+    assert.equal(mobileNav.display, 'flex');
+    assert.equal(mobileNav.position, 'fixed');
+    assert.ok(mobileNav.bottom >= 0 && mobileNav.bottom <= 2, JSON.stringify(mobileNav));
+    assert.ok(mobileNav.height > 40, JSON.stringify(mobileNav));
+
     const authErrorLayout = await evaluate(client, `(()=>{
       showAuth('login');
       authErr('测试错误提示');
