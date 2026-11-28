@@ -229,11 +229,13 @@ async function main() {
     const fontFamilies = await evaluate(client, `({
       body:getComputedStyle(document.body).fontFamily,
       heading:getComputedStyle(document.querySelector('#app h1, #app h2, #app h3')).fontFamily,
-      button:getComputedStyle(document.querySelector('button')).fontFamily
+      button:getComputedStyle(document.querySelector('button')).fontFamily,
+      loaded:document.fonts.check('800 16px NotoSansSite')
     })`);
-    assert.match(fontFamilies.body, /MaoKen/);
-    assert.match(fontFamilies.heading, /MaoKen/);
-    assert.match(fontFamilies.button, /MaoKen/);
+    assert.match(fontFamilies.body, /NotoSansSite/);
+    assert.match(fontFamilies.heading, /NotoSansSite/);
+    assert.match(fontFamilies.button, /NotoSansSite/);
+    assert.equal(fontFamilies.loaded, true);
 
     const desktopNav = await evaluate(client, `(()=>{
       const main=document.getElementById('mainnav');

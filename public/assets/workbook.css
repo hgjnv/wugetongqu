@@ -6,6 +6,7 @@
 /* MaoKen 仅覆盖 CJK 与基本拉丁；符号区（，★→①−—℃✓ 等）该字体 cmap 声称支持但字形为空，
    会渲染成"方框"，故用 unicode-range 排除，让符号自动回退到 PingFang/微软雅黑/系统 emoji */
 @font-face{font-family:MaoKen;src:url('Maoken.ttf') format('truetype');font-display:swap;unicode-range:U+0-7F,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF01-FF5E,U+FF61-FFEF}
+@font-face{font-family:NotoSansSite;src:url('NotoSansSC-Site.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 
 :root{
   --paper:#F5F5F0; --white:#FFFFFF; --cream:#FBF7EC;
@@ -19,8 +20,8 @@
   --sh-lg:8px 8px 0 rgba(26,26,26,.12);
   --sh-xl:11px 11px 0 rgba(26,26,26,.14);
   --r-sm:16px; --r:24px; --r-lg:30px; --r-xl:38px;
-  --display:"MaoKen","PingFang SC","Microsoft YaHei",sans-serif;
-  --body:"MaoKen","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --display:"NotoSansSite","PingFang SC","Microsoft YaHei",sans-serif;
+  --body:"NotoSansSite","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea,a{-webkit-tap-highlight-color:transparent}
@@ -33,7 +34,7 @@ body{
 }
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;letter-spacing:0}
 button{cursor:pointer;border:none;background:none}
-h1,h2,h3,h4{font-family:var(--display);font-weight:400;letter-spacing:0}
+h1,h2,h3,h4{font-family:var(--display);font-weight:800;letter-spacing:0}
 svg{display:block}
 ::-webkit-scrollbar{width:11px;height:11px}
 ::-webkit-scrollbar-thumb{background:var(--lav);border-radius:99px;border:2px solid var(--paper)}
@@ -96,7 +97,7 @@ svg{display:block}
 }
 .hero-badge{display:inline-flex;align-items:center;gap:7px;background:var(--lime);border:1.5px solid var(--line);padding:6px 14px;border-radius:999px;font-weight:800;font-size:11px;margin-bottom:18px}
 .hero-badge svg{width:14px;height:14px;stroke-width:2.4}
-.hero h1{font-size:clamp(40px,5vw,62px);line-height:1.02;color:var(--ink)}
+.hero h1{font-size:clamp(40px,5vw,62px);line-height:1.02;color:var(--ink);font-weight:900}
 .hero h1 .glow{color:var(--coral)}
 .hero p{font-size:14px;font-weight:700;color:var(--soft);margin:16px 0 26px;line-height:1.75}
 .hero-cta{
