@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F5F0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/favicon.svg">
+<title>格物童趣 ， 小学科学实验与科普平台</title>
+<link rel="stylesheet" href="assets/workbook.css?v=20261128r">
+<link rel="stylesheet" href="assets/modern.css?v=20261128r">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" id="brandHome">
+    <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L5 19a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7 15h10"/><circle cx="10" cy="18" r=".6" fill="currentColor"/><circle cx="14" cy="17" r=".6" fill="currentColor"/></svg></div>
+    <div class="brand-text"><span class="brand-name">格物童趣</span><span class="brand-sub">GEWU · SCIENCE KIDS LAB</span></div>
+  </div>
+  <nav class="mainnav" id="mainnav"></nav>
+  <div class="topright">
+    <div class="star-chip" title="我获得的星星"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg><span id="starCount">0</span><span class="star-unit">星</span></div>
+    <button class="user-chip" id="userChip"></button>
+    <button class="icon-btn" id="helpBtn" title="使用帮助"></button>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<nav class="mobile-nav" id="mobileNav"></nav>
+<div id="overlay-root"></div>
+<div class="toast-root" id="toast-root"></div>
+<div class="cheer-root" id="cheer-root"></div>
+
+<script src="assets/config.js?v=20261128shared1"></script>
+<script src="assets/static-api.js?v=20261128pages1"></script>
+<script>
+/* ==================== 图标库（全新 SVG 图标，替换原有图标） ==================== */
+const P=(d,fill)=>`<path d="${d}"${fill?' fill="currentColor" stroke="none"':''}/>`;
+const IC={
+  home:`<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>`,
+  moon:`<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>`,
+  lightning:`<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>`,
+  flask:`<path d="M9 3h6M10 3v6.5L5 19a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 9.5V3"/><path d="M7 15h10"/><circle cx="10" cy="18" r=".7" fill="currentColor" stroke="none"/><circle cx="14" cy="17" r=".7" fill="currentColor" stroke="none"/>`,
+  game:`<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3M16 12h.01M18.5 14h.01"/><path d="M7 7 6 4h3l1 3"/>`,
+  book:`<path d="M4 4a2 2 0 0 1 2-2h13v18H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 1 2-2h13"/><path d="M8 7h7M8 11h5"/>`,
+  user:`<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>`,
+  star:`<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.3 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/>`,
+  heart:`<path d="M12 21s-7.5-4.6-9.5-9A5.2 5.2 0 0 1 12 6.5 5.2 5.2 0 0 1 21.5 12c-2 4.4-9.5 9-9.5 9z"/>`,
+  search:`<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>`,
+  check:`<path d="m4 12 5 5L20 6"/>`,
+  arrow:`<path d="M5 12h14M13 6l6 6-6 6"/>`,
+  back:`<path d="M19 12H5M11 18l-6-6 6-6"/>`,
+  clock:`<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>`,
+  trophy:`<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M10 18h4"/>`,
+  bulb:`<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.5 1 1.3 1 2.3h6c0-1 .3-1.8 1-2.3A7 7 0 0 0 12 2z"/>`,
+  atom:`<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(120 12 12)"/>`,
+  leaf:`<path d="M4 20c0-8 6-15 16-16-1 10-7 16-16 16z"/><path d="M4 20c3-5 7-8 12-10"/>`,
+  planet:`<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-25 12 12)"/><path d="M9 9.5h.01"/>`,
+  gear:`<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>`,
+  sparkle:`<path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>`,
+  play:`<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>`,
+  plus:`<path d="M12 5v14M5 12h14"/>`,
+  close:`<path d="M6 6l12 12M18 6 6 18"/>`,
+  refresh:`<path d="M20 11a8 8 0 1 0-2.3 6.7"/><path d="M20 4v7h-7"/>`,
+  chart:`<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>`,
+  users:`<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><circle cx="17" cy="9" r="3"/><path d="M16 20a6 6 0 0 1 6 0"/>`,
+  teacher:`<path d="M12 3 2 8l10 5 10-5z"/><path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5M22 8v6"/>`,
+  parent:`<circle cx="8" cy="7" r="3"/><circle cx="16" cy="8" r="2.5"/><path d="M2 20a6 6 0 0 1 12 0M14 20a5 5 0 0 1 8 0"/><path d="M8 13c1.5 1.3 3 1.3 4 0"/>`,
+  droplet:`<path d="M12 2s7 7.5 7 12a7 7 0 0 1-14 0c0-4.5 7-12 7-12z"/>`,
+  flame:`<path d="M12 22c4 0 7-2.8 7-7 0-4-3-6-4-9-1 2-2 3-3 3 0-3-1-5-3-7 0 4-4 6-4 13 0 4.2 3 7 7 7z"/>`,
+  magnet:`<path d="M6 3v9a6 6 0 0 0 12 0V3h-4v9a2 2 0 0 1-4 0V3z"/><path d="M6 8h4M14 8h4"/>`,
+  sound:`<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9a4 4 0 0 1 0 6M20 6a8 8 0 0 1 0 12"/>`,
+  rainbow:`<path d="M2 20a10 10 0 0 1 20 0M6 20a6 6 0 0 1 12 0M10 20a2 2 0 0 1 4 0"/>`,
+  microscope:`<path d="M6 18h12M8 18a5 5 0 0 0 10 0"/><rect x="9" y="4" width="6" height="9" rx="3" transform="rotate(20 12 8)"/><path d="m11 8-3 5"/><path d="M5 21h14"/>`,
+  rocket:`<path d="M12 2c3 2 5 6 5 10l-5 4-5-4c0-4 2-8 5-10z"/><circle cx="12" cy="9" r="2"/><path d="M7 14 4 20l5-2M17 14l3 6-5-2"/>`,
+  puzzle:`<path d="M10 3h4a2 2 0 1 1 3 3h2a1 1 0 0 1 1 1v4a2 2 0 1 0 0 4v4a1 1 0 0 1-1 1h-4a2 2 0 1 1-4 0H6a1 1 0 0 1-1-1v-4a2 2 0 1 0 0-4V7a1 1 0 0 1 1-1h4V3z"/>`,
+  gift:`<rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18M12 8v13"/><path d="M12 8S9 3 7 4.5 9 8 12 8zM12 8s3-5 5-3.5S15 8 12 8z"/>`,
+  medal:`<circle cx="12" cy="15" r="6"/><path d="M8 10 5 2h4l3 7M16 10l3-8h-4l-3 7"/><path d="m12 12 1 2 2.3.3-1.7 1.6.4 2.3L12 17.1l-2 1.1.4-2.3-1.7-1.6L11 14z" fill="currentColor" stroke="none"/>`,
+  eye:`<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>`,
+  question:`<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/>`,
+  info:`<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>`,
+  seed:`<path d="M12 21v-8"/><path d="M12 13c-4 0-6-2-6-6 4 0 6 2 6 6zM12 13c4 0 6-2 6-6-4 0-6 2-6 6z"/>`,
+  drop2:`<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14a3 3 0 0 0 3 3"/>`,
+  sun:`<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/>`,
+  shield:`<path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>`,
+  chart2:`<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="10" width="7" height="11" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/>`,
+  milk:`<path d="M8 3h8v4l2 3v10a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V10l2-3z"/><path d="M6 10h12"/><path d="M10 14h4"/>`,
+  volcano:`<path d="M2 21 9 9h6l7 12z"/><path d="M9 9c0-2 1.4-3 3-3s3 1 3 3"/><path d="M12 6V2M8 3l1 2M16 3l-1 2"/>`,
+  stone:`<path d="M4 18 3 12l4-6 7-1 6 5 1 6-5 4H8z"/><path d="m7 6 4 6 6-1"/>`,
+  coin:`<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><path d="M12 9.5v5M10.5 12h3"/>`,
+  block:`<rect x="3" y="10" width="18" height="11" rx="2"/><path d="M3 14h18M9 14v7M15 14v7M3 17h18"/>`,
+  apple:`<path d="M12 8c-3-3-8-2-8 3 0 5 4 10 8 10s8-5 8-10c0-5-5-6-8-3z"/><path d="M12 8V4M12 5c2-2 4-2 5-1"/>`,
+  battery:`<rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 10v4"/><path d="M6 10v4M10 10v4M14 10v4"/>`,
+  soda:`<path d="M7 3h10l-1 18H8z"/><path d="M7 8h10"/><path d="M14 3V1.5"/>`,
+  bottle:`<path d="M10 2h4v4l2 3v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9l2-3z"/><path d="M8 11h8"/><path d="M10 2h4"/>`,
+  balloon:`<path d="M12 2c4 0 6 3 6 7 0 5-6 10-6 10S6 14 6 9c0-4 2-7 6-7z"/><path d="M12 19v3"/>`,
+  drum:`<ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v8c0 2 4 4 9 4s9-2 9-4V8"/><path d="m7 11 4 4m6-4-4 4"/>`,
+  paper:`<path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/><path d="M8 13h8M8 17h6"/>`,
+  fish:`<path d="M3 12c3-5 8-7 13-7 3 0 5 1 5 1l-3 6 3 6s-2 1-5 1c-5 0-10-2-13-7z"/><circle cx="16" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M8 12h5"/>`,
+  snail:`<path d="M3 20h18"/><path d="M6 20c0-5 3-8 8-8 4 0 6 2 6 5"/><path d="M12 15a4 4 0 1 1 3-6"/><path d="M6 20v-5M4 17l2-2"/>`,
+  cat:`<path d="M4 9 6 3l4 3h4l4-3 2 6v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><circle cx="9" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M11 17h2"/>`,
+  snow:`<path d="M12 2v20M4 7l16 10M20 7 4 17"/><path d="m9 5 3 2 3-2M9 19l3-2 3 2"/>`,
+  minus:`<path d="M5 12h14"/>`,
+  camera:`<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>`,
+  more:`<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>`,
+  grid:`<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>`,
+};
+function ic(name,cls=''){return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[name]||IC.sparkle}</svg>`}
+function icFill(name,cls=''){return `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor">${IC[name]||IC.star}</svg>`}
+function sico(name,size=28){return `<span class="sico" style="width:${size}px;height:${size}px">${ic(name)}</span>`}
+
+/* 分类大图标：手绘贴纸风插画（区别于通用线性小图标） */
+const CART={
+  matter:`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="23" y="25" width="54" height="59" rx="10" fill="#FFFDF7"/>
+    <path d="M25 60c9 5 15-4 25 0s16 4 25-2v18a8 8 0 0 1-8 8H33a8 8 0 0 1-8-8z" fill="#F4718F" stroke="none"/>
+    <path d="M17 25h66" stroke-width="4"/>
+    <path d="M33 39h13M33 47h9" stroke-width="2.2" opacity=".45"/>
+    <circle cx="61" cy="69" r="3.4" fill="#FFFDF7" stroke="none"/>
+    <circle cx="70" cy="60" r="2.1" fill="#FFFDF7" stroke="none"/>
+    <path d="m81 11 2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z" fill="#F2D160" stroke-width="1.8"/>
+  </svg>`,
+  life:`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 83c10-7 58-7 68 0" stroke-width="3.4"/>
+    <path d="M50 83V45" stroke-width="3.6"/>
+    <path d="M49 60C31 60 21 49 19 32c17-2 29 6 30 28z" fill="#8FD9B6"/>
+    <path d="M51 51c2-18 13-27 30-27 0 18-12 27-30 27z" fill="#B7EBD2"/>
+    <path d="M49 60c-6-9-13-15-23-19M51 51c5-8 12-13 21-16" stroke-width="2" opacity=".55"/>
+    <circle cx="77" cy="20" r="6.5" fill="#F2D160" stroke-width="2.2"/>
+    <path d="M77 8v4M77 28v4M65 20h4M85 20h4" stroke-width="2"/>
+  </svg>`,
+  space:`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="50" cy="53" rx="44" ry="14" transform="rotate(-18 50 53)" stroke-width="7"/>
+    <ellipse cx="50" cy="53" rx="44" ry="14" transform="rotate(-18 50 53)" stroke="#F2D160" stroke-width="4"/>
+    <circle cx="50" cy="51" r="25" fill="#FFFDF7"/>
+    <path d="M31 43c11 5 27 4 37-2M32 61c11 5 25 4 35-2" stroke-width="2.1" opacity=".45"/>
+    <circle cx="43" cy="47" r="2.2" fill="currentColor" stroke="none"/>
+    <circle cx="58" cy="55" r="1.6" fill="currentColor" stroke="none"/>
+    <path d="m20 16 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F2D160" stroke-width="1.6"/>
+    <circle cx="82" cy="27" r="3.2" fill="#F2D160" stroke-width="1.8"/>
+  </svg>`,
+  tech:`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="#FFFDF7">
+      <rect x="43" y="7" width="14" height="20" rx="3"/><rect x="43" y="73" width="14" height="20" rx="3"/>
+      <rect x="7" y="43" width="20" height="14" rx="3"/><rect x="73" y="43" width="20" height="14" rx="3"/>
+      <rect x="43" y="7" width="14" height="20" rx="3" transform="rotate(45 50 50)"/><rect x="43" y="73" width="14" height="20" rx="3" transform="rotate(45 50 50)"/>
+      <rect x="7" y="43" width="20" height="14" rx="3" transform="rotate(45 50 50)"/><rect x="73" y="43" width="20" height="14" rx="3" transform="rotate(45 50 50)"/>
+    </g>
+    <circle cx="50" cy="50" r="30" fill="#FFFDF7"/>
+    <circle cx="50" cy="50" r="17" fill="#F2D160"/>
+    <circle cx="50" cy="50" r="7.5" fill="#FFFDF7"/>
+    <path d="M50 43.5v-4M50 60.5v-4M43.5 50h-4M60.5 50h-4" stroke-width="1.9"/>
+  </svg>`,
+};
+function catArt(id){return CART[id]||CART.matter}
+
+
+/* ==================== 数据 ==================== */
+const CATS=[
+  {id:'matter',name:'物质科学',desc:'奇妙的物质变化',color:'#E8614F',icon:'flask'},
+  {id:'life',name:'生命科学',desc:'探索生命奥秘',color:'#A8E6CF',icon:'leaf'},
+  {id:'space',name:'地球宇宙',desc:'仰望浩瀚星空',color:'#8BB4F7',icon:'planet'},
+  {id:'tech',name:'技术工程',desc:'动手创造发明',color:'#F2D160',icon:'gear'},
+];
+const CATMAP=Object.fromEntries(CATS.map(c=>[c.id,c]));
+
+const EXPS=[
+  {id:'rainbow-milk',name:'彩虹牛奶大变身',cat:'matter',level:1,time:10,icon:'drop2',color:'#E8614F',tagline:'让颜色在牛奶里跳舞',
+   goal:'观察洗洁精如何让牛奶里的颜色快速扩散，认识表面张力。',
+   materials:['全脂牛奶（效果更明显）','食用色素','洗洁精','棉签','盘子'],
+   steps:['把牛奶倒入盘子，铺满盘底，静置一会。','在牛奶表面滴上几滴不同颜色的食用色素，先看一看：色素几乎不动。','用棉签蘸一点洗洁精。','把棉签轻轻点到牛奶中央，静静观察颜色怎样飞快散开。'],
+   principle:'牛奶表面有一层看不见的「膜」，叫作<strong>表面张力</strong>。色素滴上去时只会聚成小圆点。洗洁精会降低接触点的表面张力，周围表面张力大的牛奶就把这里的液体连同色素迅速拉开，颜色四处扩散，形成美丽的彩虹漩涡。<strong>小贴士：全脂牛奶脂肪多，颜色扩散得更明显。</strong>',
+   observe:'颜色是怎么运动的？从中心向外，还是打转？',sim:'milk',quiz:{q:'彩虹牛奶实验中，让颜色快速扩散的是哪种东西？',options:['清水','洗洁精','白糖','食盐'],answer:1,explain:'洗洁精破坏了牛奶的表面张力，让颜色迅速扩散开来。'}},
+  {id:'volcano',name:'会喷发的火山',cat:'matter',level:2,time:15,icon:'flame',color:'#F5B895',tagline:'在桌上造一座小火山',
+   goal:'模拟火山喷发，了解小苏打和白醋反应会产生气体。',
+   materials:['小苏打','白醋','洗洁精','红色色素','纸杯','托盘'],
+   steps:['把纸杯放在托盘中央，当作火山口。','加入两勺小苏打、一点洗洁精和几滴红色色素，搅一搅。','一次倒入约半杯白醋，然后往后退一小步。','红色「岩浆」从火山口涌出来，顺着山体流下去。'],
+   principle:'小苏打和白醋混合会发生化学反应，产生大量<strong>二氧化碳气体</strong>。洗洁精把这些气泡变成厚厚的泡沫，泡沫不断增多，就把红色的液体从杯口顶出来，像岩浆一样涌出、流下。这只是一个<strong>模拟</strong>：真实的火山喷出的是滚烫的岩浆和火山灰，和这里的化学反应不是一回事。<strong>安全提醒：小苏打和白醋都是安全的厨房材料，但混合后会冒泡溢出，要在托盘里操作、不要入口，也不要把容器盖紧。</strong>',
+   observe:'是什么力量把「岩浆」推出来的？',sim:'volcano',quiz:{q:'火山喷发模拟实验中产生的气体是？',options:['氧气','二氧化碳','氢气','氮气'],answer:1,explain:'小苏打和白醋反应产生二氧化碳气体。'}},
+  {id:'sink-float',name:'沉下去还是浮起来',cat:'matter',level:1,time:8,icon:'droplet',color:'#8BB4F7',tagline:'当一回小小预言家',
+   goal:'通过预测和验证，认识物体的沉浮与密度有关。',
+   materials:['一盆水','积木','石子','树叶','硬币','塑料瓶'],
+   steps:['先猜一猜：每样东西放进水里会沉还是浮？','把它们一个一个轻轻放进水里。','记录你的预测和结果。','想一想：为什么会这样？'],
+   principle:'物体在水中是沉还是浮，取决于它的<strong>整体平均密度（把内部的空气也算进去）</strong>：整体平均密度比水大的下沉，比水小的上浮。实心铁块会沉，但把铁做成<strong>空心船形</strong>后，船舱里的大量空气让整体平均密度变得比水小，所以大船也能浮起来。',
+   observe:'哪些东西浮起来了？它们有什么共同点？',sim:'water',quiz:{q:'空心铁船能浮在水面上，主要原因是？',options:['铁比水轻','空心船形让整体平均密度比水小','船是圆形的','水里有很多气泡'],answer:1,explain:'把铁做成空心船形后，船内空气一起计算的整体平均密度比水小，所以能浮起来。'}},
+  {id:'circuit',name:'点亮小灯泡',cat:'tech',level:2,time:20,icon:'bulb',color:'#F2D160',tagline:'接好电路，让光明出现',
+   goal:'认识简单电路的组成，学会连接一个完整电路。',
+   materials:['电池','小灯泡','导线','电池盒'],
+   steps:['认识电池的正极和负极。','用导线连接电池正极和灯泡的一个接点。','再用另一根导线连接灯泡另一个接点和电池负极。','电路接通，灯泡亮。'],
+   principle:'一个完整的电路需要<strong>电源、导线、用电器</strong>形成闭合回路。电流从电池正极出发，经过灯泡回到负极，灯泡才会发光。回路断开，灯就灭了。<strong>安全提醒：实验只能用电池，绝对不要触碰家里的插座或220V电源。</strong>',
+   observe:'怎样连接灯泡才会亮？断开一处会怎样？',sim:'circuit',quiz:{q:'下面哪个不是简单电路必须的？',options:['电源','导线','用电器','小灯泡的包装盒'],answer:3,explain:'电源、导线、用电器是电路的基本组成，包装盒只是外面的装饰，不是必须的。'}},
+  {id:'dancing-raisin',name:'会跳舞的葡萄干',cat:'matter',level:1,time:12,icon:'sparkle',color:'#C5B5E0',tagline:'看葡萄干在水里跳舞',
+   goal:'观察气泡的浮力如何让葡萄干上下运动。',
+   materials:['刚开封的透明汽水（气泡要足）','小颗葡萄干','玻璃杯'],
+   steps:['倒一杯刚开封的透明汽水，看到许多小气泡往上冒。','放入几颗小葡萄干。','仔细看：葡萄干先沉底，随后一上一下地跳动。','观察葡萄干浮上来和沉下去时，身上有什么不同。'],
+   principle:'汽水里溶解了很多<strong>二氧化碳</strong>。葡萄干表面粗糙，气泡很容易附在上面；气泡越积越多，把葡萄干托上水面。到了水面气泡破裂，浮力变小，葡萄干又沉下去，如此反复，就像在跳舞。气泡跑光后，舞也就停了。',
+   observe:'葡萄干浮上来和沉下去时，身上有什么不同？',sim:'bubbles',quiz:{q:'葡萄干能浮上来，是因为？',options:['它变轻了','气泡附着提供浮力','水变多了','它长大了'],answer:1,explain:'气泡附着在葡萄干上，增加了浮力使它上浮。'}},
+  {id:'rainbow',name:'制造一道彩虹',cat:'matter',level:1,time:10,icon:'rainbow',color:'#EFC7D8',tagline:'把阳光变成七彩色',
+   goal:'了解阳光是由多种颜色组成的，认识光的色散。',
+   materials:['阳光','水杯','镜子','白纸','三棱镜'],
+   steps:['在阳光明媚的日子，拉上窗帘只留一束光。','让阳光穿过三棱镜，或照在斜放于水中的镜子上。','调整角度，在对面白纸上找到彩色光带（注意：不要用眼睛直接看太阳，只看白纸上的光带）。','数一数有几种颜色？'],
+   principle:'看起来白色的阳光，其实是由<strong>红橙黄绿蓝靛紫</strong>等多种颜色混合而成。阳光穿过三棱镜时会发生<strong>折射</strong>：不同颜色的光偏折程度不同，<strong>红光偏折最小、紫光偏折最大</strong>，白光就被「分开」形成彩色光带，这叫光的色散。这里的模拟器演示的是<strong>三棱镜法</strong>；把镜子斜放在水里也能做出彩虹，那是另一种方法。',
+   observe:'彩虹里有哪几种颜色？顺序是怎样的？',sim:'rainbow',quiz:{q:'彩虹的形成是因为阳光发生了？',options:['反射','色散','吸收','消失'],answer:1,explain:'阳光经过水珠或棱镜时发生色散，分解成七种颜色。'}},
+  {id:'seed',name:'种子发芽记',cat:'life',level:2,time:10080,icon:'seed',color:'#A8E6CF',tagline:'记录一个小生命的成长',
+   goal:'亲历种子发芽过程，了解植物生长需要的条件。',
+   materials:['绿豆种子','湿纸巾','透明杯','水','温暖的地方','长叶后晒太阳'],
+   steps:['把湿纸巾铺在杯子里，放入几颗绿豆。','每天浇一点水，保持湿润，放在温暖的地方。','等小芽长出叶子后，再把杯子移到有阳光的地方。','每天观察并记录变化，坚持一周。'],
+   principle:'种子萌发需要<strong>适宜的温度、水分和空气</strong>，不需要阳光：种子里存着养分，够小芽先用。等长出叶子，才需要晒太阳进行光合作用。先长根，再发芽，慢慢长成小苗。',
+   observe:'种子先长出什么？每天有什么变化？',sim:'plant',quiz:{q:'种子发芽不一定需要的是？',options:['水分','空气','适宜温度','阳光（发芽阶段）'],answer:3,explain:'种子发芽主要需要水、空气和适宜温度，阳光通常在发芽后更重要。'}},
+  {id:'moon',name:'月亮变变变',cat:'space',level:2,time:15,icon:'moon',color:'#A8B9E8',tagline:'认识月亮的阴晴圆缺',
+   goal:'了解月相变化，知道月亮本身不发光。',
+   materials:['地球仪或皮球','手电筒（当太阳）','记录表'],
+   steps:['关灯，用手电筒当作太阳照射「地球」。','拿一个球当月亮，绕着地球慢慢转动。','从不同角度观察月亮被照亮的部分。','记录新月、半月、满月的样子。'],
+   principle:'月亮本身<strong>不发光</strong>，它反射太阳光。月亮绕地球转动时，我们看到它被照亮的部分不断变化，就形成了<strong>月相</strong>。八个月相依次是：新月、蛾眉月、上弦月、盈凸月、满月、亏凸月、下弦月、残月。',
+   observe:'一个月里月亮的形状是怎么变化的？',sim:'moon',quiz:{q:'月亮的光来自哪里？',options:['自己发光','反射太阳光','地球的光','星星的光'],answer:1,explain:'月亮本身不发光，我们看到的月光是它反射的太阳光。'}},
+  {id:'static',name:'神奇的静电',cat:'matter',level:1,time:8,icon:'sparkle',color:'#EFC7D8',tagline:'不用手也能吸起纸屑',
+   goal:'认识摩擦起电的现象。',
+   materials:['气球','碎纸屑','头发或毛衣'],
+   steps:['把气球吹起来，打好结。','用气球在头发或毛衣上快速摩擦几十下。','把气球靠近碎纸屑。','纸屑被吸起来了。'],
+   principle:'气球和头发摩擦时，发生了<strong>电荷转移</strong>，气球带上了静电。带电的物体能吸引轻小的物体，所以纸屑被吸了上来。干燥的天气更容易成功。',
+   observe:'摩擦次数越多，吸力有什么变化？',sim:'static',quiz:{q:'气球能吸起纸屑是因为？',options:['气球很黏','摩擦产生了静电','气球吹得太大了','有胶水'],answer:1,explain:'摩擦使气球带上静电，静电能吸引轻小物体。'}},
+  {id:'sound',name:'看得见的声音',cat:'matter',level:2,time:10,icon:'sound',color:'#8BB4F7',tagline:'观察声音的振动',
+   goal:'理解声音是由物体振动产生的。',
+   materials:['音叉或勺子','水杯','细线','小纸片'],
+   steps:['敲击音叉，听它发出声音。','把正在发声的音叉轻轻接触水面，看水花。','或者敲击后靠近悬挂的小纸片。','观察：发声时它们都在振动。'],
+   principle:'声音是由物体<strong>振动</strong>产生的。音叉振动时发出声音，接触水面会溅起水花。用手按住音叉，振动停下，声音也就消失了。声音还要靠空气、水等介质传播，真空里没有介质，声音传不出去。',
+   observe:'发声的物体有什么共同特点？',sim:'sound',quiz:{q:'声音是由物体的什么产生的？',options:['颜色','振动','重量','温度'],answer:1,explain:'声音由物体振动产生，振动停止声音消失。'}},
+  {id:'bridge',name:'纸桥承重挑战',cat:'tech',level:3,time:25,icon:'gear',color:'#F2D160',tagline:'用一张纸撑起重量',
+   goal:'通过动手设计，理解形状与结构对承重的影响。',
+   materials:['A4纸若干','书本','硬币','胶带'],
+   steps:['把一张纸平放在两本书之间，放硬币，很快塌了。','把纸折成波浪形或圆筒形，再次架桥。','慢慢增加硬币，看能承受多少。','比一比谁的桥最结实。'],
+   principle:'同样多的材料，改变<strong>形状和结构</strong>会大大改变承重能力。波浪形、圆筒形、三角形结构能把重量分散开，所以比平铺的纸结实得多。模拟器里的硬币数只是示意，真实承重要看纸怎么折、怎么摆放。',
+   observe:'哪种形状的纸桥承受的硬币最多？',sim:'bridge',quiz:{q:'把纸折成波浪形后更结实，是因为？',options:['纸变多了','形状分散了重量','纸变重了','胶水的作用'],answer:1,explain:'改变形状能分散重量，提高结构的承重能力。'}},
+  {id:'ecosystem',name:'小小生态瓶',cat:'life',level:3,time:30,icon:'leaf',color:'#A8E6CF',tagline:'造一个自己的小世界',
+   goal:'了解生态系统中生物与环境的相互依存。',
+   materials:['透明玻璃瓶','小石子','水草','小鱼','螺','河水'],
+   steps:['瓶底铺一层小石子和沙。','加入水草和适量的水。','放入小鱼和螺。','盖上盖子，放在有光但不被暴晒的地方，长期观察。'],
+   principle:'生态瓶是一个小小的<strong>生态系统</strong>。水草通过光合作用制造氧气，小鱼呼吸氧气、排出二氧化碳和养分，形成循环。生物不能放太多，动物过多会耗氧缺氧；瓶口还要留少量空气。<strong>提醒：取河水或接触小动物后要洗手，生态瓶不要放在阳光下暴晒，以免水温过高伤害小动物。</strong>',
+   observe:'瓶里的生物是怎样互相帮助的？',sim:'eco',quiz:{q:'生态瓶里水草的主要作用是？',options:['装饰','制造氧气','增加重量','吸收阳光热量'],answer:1,explain:'水草通过光合作用制造氧气，供动物呼吸。'}},
+];
+
+const GAMES=[
+  {id:'planet',name:'行星采集',desc:'接住八大行星，认识太阳系',color:'#8BB4F7',icon:'planet',tag:'认识行星',need:0},
+  {id:'matter',name:'物质泡泡',desc:'戳破泡泡，认识化学式',color:'#A8E6CF',icon:'droplet',tag:'认识物质',need:2},
+  {id:'sky',name:'大气层穿越',desc:'飞越天空，认识大气分层',color:'#E8614F',icon:'rocket',tag:'认识天空',need:4},
+  {id:'seed',name:'种子快跑',desc:'收集阳光雨露，学光合作用',color:'#F2D160',icon:'seed',tag:'植物生长',need:6},
+];
+function gameUnlocked(g){return (S.done||[]).length >= (g.need||0)}
+function gTF(tpl,vars){return window.tf?window.tf(tpl,vars):tpl.replace(/\{(\w+)\}/g,(m,k)=>vars[k])}
+const ARTICLES=[
+  {id:'a1',cat:'宇宙奇观',tagColor:'#5b6fc9',icon:'moon',color:'#A8B9E8',title:'为什么月亮会跟着我们走？',desc:'晚上走路时，月亮好像一直跟在身后，其实这是个有趣的光学现象……',
+   body:`<p>你有没有发现，晚上走路的时候，月亮好像一直跟着你？你走它也走，你停它也停。这是怎么回事呢？</p><div class="fact">${sico('bulb',18)} 月亮离我们大约 38 万公里。</div><h3>因为太远，所以「不动」</h3><p>月亮离我们实在太远了。当你向前走几步时，你和近处的树、房子之间的位置变化很明显，所以它们看起来向后移动了。</p><p>但是月亮太远了，你走的这几步对它来说几乎可以忽略不计。从你看月亮的角度来说，方向几乎没有改变，所以感觉它一直跟着你。</p><h3>身边的例子</h3><p>坐飞机或高铁时，远处的山和太阳好像跟着你走，近处的树木却飞快后退，道理是一样的。`},
+  {id:'a2',cat:'奇妙植物',tagColor:'#4fb477',icon:'leaf',color:'#A8E6CF',title:'植物也会「喝水」和「呼吸」吗？',desc:'植物虽然没有嘴巴和鼻子，但它们有自己的一套生存本领……',
+   body:`<p>植物不会像我们一样张嘴喝水、用鼻子呼吸，但它们确实需要水和空气，而且有自己的一套办法。</p><div class="fact">${sico('leaf',18)} 一棵大树一天能喝掉几百升水。</div><h3>根是「吸管」</h3><p>植物的根像许多细小的吸管，从土壤里吸收水分和养分，再一路送到茎和叶子。水分最后从叶片的小孔蒸发到空气中，这个过程叫<strong>蒸腾作用</strong>，它帮助植物把水「拉」上去。</p><h3>叶子会「呼吸」</h3><p>植物白天进行<strong>光合作用</strong>，吸收二氧化碳、放出氧气；同时它们也像我们一样进行呼吸作用，吸收氧气、放出二氧化碳。只不过白天光合作用更强，所以总体上放出氧气。`},
+  {id:'a3',cat:'生活物理',tagColor:'#4896db',icon:'droplet',color:'#8BB4F7',title:'为什么冰会浮在水面上？',desc:'一般来说固体比液体密度大，可冰偏偏浮了起来，这可太特别了……',
+   body:`<p>大多数物质结成固体后会变得更「紧实」，密度变大，应该沉下去才对。可是冰却偏偏浮在水面上，这是为什么呢？</p><div class="fact">${sico('snow',18)} 冰的密度约0.92克/立方厘米，比水（约1克/立方厘米）小约8%，所以能浮起来。</div><h3>水结冰时「长胖」了</h3><p>水结冰时，水分子会排列成一种特殊的中空结构，体积反而变大，密度变小。密度比水小，冰就能浮在水面上了。</p><h3>这很重要！</h3><p>冬天湖面结冰，冰浮在水面像一层「棉被」，保护下面的水不容易冻透，水里的鱼虾才能活下来。如果冰会沉底，湖泊会从下往上冻实，水生生物就很难生存了。大自然的安排是不是很巧妙？`},
+  {id:'a4',cat:'动物世界',tagColor:'#d96aa8',icon:'eye',color:'#EFC7D8',title:'为什么猫的眼睛会发光？',desc:'晚上用手电筒照猫的眼睛，会看到亮亮的光，其实那不是它自己发的……',
+   body:`<p>晚上用手电筒照猫的眼睛，会看到两颗亮晶晶的「绿宝石」。很多夜行动物的眼睛都会这样发光，比如猫、狗、狐狸。</p><div class="fact">${sico('cat',18)} 猫眼发亮靠的是「反光层」，就像一面小镜子。</div><h3>眼睛里的「反光镜」</h3><p>这些动物眼球后面有一层叫<strong>照膜</strong>的结构，像镜子一样。进入眼睛的光线没有被吸收的部分，会被反射回来再次利用，让它们在昏暗中也能看得清楚。</p><h3>为什么是绿光或黄光？</h3><p>不同动物照膜反射的颜色不同，所以看起来有绿色、黄色、蓝色等。猫眼在暗处发亮，正是它们适应夜间生活的好本领。`},
+];
+const BADGES=[
+  {id:'first',name:'初次探索',desc:'完成第一个实验',icon:'sparkle',color:'#F2D160'},
+  {id:'three',name:'小科学家',desc:'完成3个实验',icon:'flask',color:'#E8614F'},
+  {id:'five',name:'实验达人',desc:'完成5个实验',icon:'medal',color:'#C5B5E0'},
+  {id:'all',name:'科学大师',desc:'完成全部实验',icon:'trophy',color:'#F2D160'},
+  {id:'quiz',name:'答题能手',desc:'答对14道题',icon:'question',color:'#8BB4F7'},
+  {id:'note',name:'观察家',desc:'写下第一条记录',icon:'book',color:'#A8E6CF'},
+];
+const QUIZ=[
+  {q:'彩虹一共有几种主要颜色？',options:['5种','6种','7种','8种'],answer:2,explain:'彩虹通常有红橙黄绿蓝靛紫七种颜色。'},
+  {q:'下面哪种动物是哺乳动物？',options:['鲨鱼','鲸鱼','章鱼','金鱼'],answer:1,explain:'鲸鱼用肺呼吸、给幼崽喂奶，是哺乳动物。'},
+  {q:'植物进行光合作用主要需要什么？',options:['阳光','月光','灯光','火光'],answer:0,explain:'植物主要利用阳光进行光合作用。'},
+  {q:'水在多少摄氏度时会结冰？',options:['0℃','10℃','-10℃','100℃'],answer:0,explain:'纯净的水在0℃时开始结冰。'},
+  {q:'声音在下列哪种环境中不能传播？',options:['空气','水','钢铁','真空'],answer:3,explain:'声音传播需要介质，真空中不能传声。'},
+  {q:'月亮本身会发光吗？',options:['会','不会','有时候会','只有在晚上会'],answer:1,explain:'月亮不发光，它反射的是太阳光。'},
+  {q:'下面哪个是导体，容易导电？',options:['橡皮','塑料尺','铜丝','木筷'],answer:2,explain:'金属铜是良导体，容易导电。'},
+  {q:'小苏打和白醋混合会产生什么气体？',options:['氧气','二氧化碳','氢气','水蒸气'],answer:1,explain:'二者反应会产生二氧化碳气体。'},
+  {q:'下面哪种力让苹果落向地面？',options:['摩擦力','磁力','重力','弹力'],answer:2,explain:'是地球的重力让苹果落向地面。'},
+  {q:'蜜蜂采蜜的同时还能帮助花朵做什么？',options:['浇水','传粉','松土','遮阳'],answer:1,explain:'蜜蜂在花间采蜜时帮助花朵传播花粉。'},
+  {q:'彩虹的七种颜色中，排在最外面的是？',options:['红色','紫色','绿色','蓝色'],answer:0,explain:'彩虹外圈是红色、内圈是紫色，这是不同颜色偏折程度不同造成的。'},
+  {q:'下面哪种观察太阳的方法是安全的？',options:['直接用眼睛看','戴着普通墨镜看','用专业滤光片看','用放大镜看'],answer:2,explain:'观察太阳必须使用专业滤光片，普通墨镜和放大镜都不能保护眼睛。'},
+  {q:'小鱼在水里用什么呼吸？',options:['肺','鳃','皮肤','气管'],answer:1,explain:'鱼用鳃呼吸，从水里获得氧气。'},
+  {q:'月亮的形状为什么会变来变去？',options:['月亮自己会变形','月亮绕地球转，被照亮的部分看起来不同','云把月亮遮住了','月亮忽明忽暗地发光'],answer:1,explain:'月亮反射太阳光，绕地球转动时，我们看到被照亮的部分不断变化，就有了月相。'},
+];
+const MEMORY=[{k:'sun',i:'sun'},{k:'drop',i:'droplet'},{k:'leaf',i:'leaf'},{k:'planet',i:'planet'},{k:'flame',i:'flame'},{k:'bulb',i:'bulb'},{k:'magnet',i:'magnet'},{k:'atom',i:'atom'}];
+const DAILY=[
+  '成熟又密封保存的蜂蜜很耐放，但并不等于「永远不变质」；一旦进水受潮，也可能发酵变质。',
+  '章鱼有三颗心脏，血液是蓝色的，八条腕足上分布着许多神经，动作特别灵活。',
+  '蜗牛吃东西靠一条布满微小齿的「齿舌」，像小锉刀一样刮取食物，很适合它慢慢啃。',
+  '香蕉其实是浆果，草莓在植物学上并不算真正的浆果。',
+  '闪电的温度比太阳表面还高，能达到约 3 万摄氏度。',
+  '树木之间能通过地下的真菌网络「聊天」和分享养分，科学家称之为「树维网」。',
+];
+/* ==================== 账号（保存到这台电脑上的本机服务） ==================== */
+const TOKEN_KEY='kq_token_v1';
+const AVATAR_COLORS=['#E8614F','#F2D160','#A8E6CF','#8BB4F7','#C5B5E0','#F4A9B8'];
+const RUNTIME_MODE=(()=>{
+  const forced=new URLSearchParams(location.search).get('mode');
+  const apiBase=String((window.KSL_CONFIG&&window.KSL_CONFIG.apiBase)||'').replace(/\/+$/,'');
+  if(forced==='static')return {apiBase:'',remote:false,static:true};
+  if(forced==='server')return {apiBase:'',remote:false,static:false};
+  if(apiBase)return {apiBase,remote:true,static:false};
+  return {apiBase:'',remote:false,static:location.protocol==='file:'||location.port!=='3000'};
+})();
+const API_BASE=RUNTIME_MODE.apiBase;
+const REMOTE_MODE=RUNTIME_MODE.remote;
+const STATIC_MODE=RUNTIME_MODE.static;
+window.KSL_REMOTE_MODE=REMOTE_MODE;
+window.KSL_STATIC_MODE=STATIC_MODE;
+function kslMediaURL(src){
+  const value=String(src||'');
+  return REMOTE_MODE&&value.startsWith('/api/')?API_BASE+value:value;
+}
+window.kslMediaURL=kslMediaURL;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let USER=null;                                   /* {id,name,color,created} */
+let CUR=null;                                    /* 与 USER 同步，给老模块读 */
+let TOKEN=localStorage.getItem(TOKEN_KEY)||'';
+
+async function api(path,opts){
+  opts=opts||{};
+  if(STATIC_MODE){
+    try{return await window.KSLStatic.request(path,opts.method||'GET',opts.body,TOKEN)}
+    catch(e){throw new Error(e.message||'浏览器数据读写失败')}
+  }
+  const headers={'Content-Type':'application/json'};
+  if(TOKEN)headers['X-KSL-Token']=TOKEN;
+  let response;
+  try{response=await fetch(API_BASE+path,{method:opts.method||'GET',headers,body:opts.body})}
+  catch(e){throw new Error(REMOTE_MODE?'连不上公共账号服务，请稍后再试':'连不上本机服务，请双击“启动科学乐园.cmd”')}
+  let data={};
+  try{data=await response.json()}catch(e){}
+  if(!response.ok)throw new Error(data.error||('请求失败（'+response.status+'）'));
+  return data;
+}
+
+/* ==================== 状态管理 ==================== */
+const DEFAULT_STATE=()=>({done:[],favs:[],notes:{},stars:0,quizCorrect:0,quizDone:[],noteCount:0,tasksDone:[],readArticles:[],gamesDone:{},learned:[],lastPage:'home',theme:'fresh'});
+/* 设置弹窗钩子：重置进度（保留账号）、主题安静切换 */
+window.KSL_resetProgress=()=>{
+  Object.assign(S,DEFAULT_STATE());
+  try{localStorage.removeItem(KEY+'_badges')}catch(e){}
+  save();
+  if(window.applyTheme)window.applyTheme();
+  if(window.renderNav)window.renderNav();
+  if(window.__redrawCurrent)window.__redrawCurrent();
+};
+window.KSL_settingsData=()=>({
+  done:(S.done||[]).length,
+  stars:S.stars||0,
+  badges:(()=>{try{return JSON.parse(localStorage.getItem(KEY+'_badges')||'[]').length}catch(e){return 0}})(),
+  notes:Object.values(S.notes||{}).filter(v=>(typeof v==='string'?v:v.text||'').trim()).length
+});
+function stateKey(uid){return 'sciencelab_v2:'+(uid?'user:'+uid:'guest')}
+let KEY=stateKey(USER&&USER.id);
+let S=load();
+function load(){let st;try{st=Object.assign(DEFAULT_STATE(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){st=DEFAULT_STATE()}return bindAccount(st)}
+/* 老模块沿用 S.role / S.profileName，这里接成常量与学生名，读写都不落盘 */
+function bindAccount(o){
+  try{
+    Object.defineProperty(o,'role',{get:()=>'student',set:()=>{},configurable:true});
+    Object.defineProperty(o,'profileName',{get:()=>USER?USER.name:'游客',set:v=>changeName(v),configurable:true});
+  }catch(e){}
+  return o;
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(USER)queueSync();
+}
+/* 进度先写本机，攒一下再写入账号对应的本机存储，避免重复写整份数据 */
+let syncTimer=null;
+function queueSync(){if(!USER)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,1200)}
+async function syncNow(){
+  if(!USER||!TOKEN)return;
+  try{await api('/api/progress',{method:'PUT',body:JSON.stringify({progress:S})})}
+  catch(e){setTimeout(queueSync,5000)}
+}
+/* 关页面或切到后台时立刻补一次，避免攒着的那次保存丢掉 */
+function flushSync(){
+  if(!USER||!TOKEN)return;
+  try{
+    if(STATIC_MODE)window.KSLStatic.request('/api/progress','PUT',JSON.stringify({progress:S}),TOKEN);
+    else fetch(API_BASE+'/api/progress',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json','X-KSL-Token':TOKEN},body:JSON.stringify({progress:S})});
+  }catch(e){}
+}
+window.addEventListener('pagehide',flushSync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSync()});
+/* 老版本没有账号，把原来的进度接给游客 */
+(function migrateGuest(){try{const old=localStorage.getItem('sciencelab_v2');if(old&&!localStorage.getItem(stateKey()))localStorage.setItem(stateKey(),old)}catch(e){}})();
+function addStars(n,msg){S.stars+=n;save();updateStars();if(msg)toast(msg+` +${n}★`);checkBadges(true)}
+function updateStars(){
+  const el=document.getElementById('starCount');if(!el)return;
+  el.textContent=S.stars;
+  const chip=el.closest('.star-chip');if(chip)chip.title=USER?`${USER.name} 的星星`:'我获得的星星';
+}
+function completeExp(id){if(!S.done.includes(id)){S.done.push(id);save();checkBadges(true);return true}return false}
+function checkBadges(show){
+  const earned=[];
+  if(S.done.length>=1)earned.push('first');
+  if(S.done.length>=3)earned.push('three');
+  if(S.done.length>=5)earned.push('five');
+  if(S.done.length>=EXPS.length)earned.push('all');
+  if(S.quizCorrect>=12)earned.push('quiz');
+  if(S.noteCount>=1)earned.push('note');
+  const prev=JSON.parse(localStorage.getItem(KEY+'_badges')||'[]');
+  const fresh=earned.filter(b=>!prev.includes(b));
+  localStorage.setItem(KEY+'_badges',JSON.stringify(earned));
+  if(show&&fresh.length){const b=BADGES.find(x=>x.id===fresh[0]);confetti();toast(`获得徽章：${b.name}`)}
+}
+
+/* ==================== 通用 UI 工具 ==================== */
+function toast(msg,skipI18n){const r=document.getElementById('toast-root');if(!r)return;while(r.children.length>=3)r.firstChild.remove();const t=document.createElement('div');t.className='toast';if(skipI18n)t.setAttribute('data-i18n-skip','');t.innerHTML=`<span class="t-ico">${ic('check')}</span><span>${msg}</span>`;r.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='.3s';setTimeout(()=>t.remove(),300)},2400)}
+function confetti(){const r=document.getElementById('cheer-root');if(!r)return;const colors=['#ff9db5','#ffd35e','#8ed68a','#7ec8f5','#b79af0','#f4718f'];for(let i=0;i<36;i++){const c=document.createElement('i');c.className='confetti';c.style.left=Math.random()*100+'%';c.style.background=colors[i%colors.length];c.style.animationDuration=(1.8+Math.random()*1.4)+'s';c.style.animationDelay=(Math.random()*.4)+'s';r.appendChild(c);setTimeout(()=>c.remove(),3400)}}
+function modal(title,body,wide=false){closeModal();const r=document.getElementById('overlay-root');r.innerHTML=`<div class="overlay" id="ov"><div class="modal" style="${wide?'width:min(920px,100%)':''}"><div class="modal-head"><h2>${title}</h2><button class="x" onclick="closeModal()">${ic('close')}</button></div><div class="modal-body">${body}</div></div></div>`;r.querySelector('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()})}
+function closeModal(){const r=document.getElementById('overlay-root');if(r)r.innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ==================== 账号中心界面 ==================== */
+/* 有图片显示图片，没有就显示昵称首字 + 底色 */
+function avatarHTML(u, cls, icon, extra){
+  const c=cls||'uc-av', bg=(u&&u.color)||'#F2D160';
+  if(u&&u.avatar){
+    const source=kslMediaURL(u.avatar);
+    const version=u.avatarAt&&!source.startsWith('data:')?'?v='+u.avatarAt:'';
+    return `<span class="${c} av-img${extra?' '+extra:''}" style="background:${bg}"><img src="${esc(source)}${version}" alt="${esc(u.name||'头像')}"></span>`;
+  }
+  const inner=u&&u.name?esc(u.name.slice(0,1)):ic(icon||'user');
+  return `<span class="${c}${extra?' '+extra:''}" style="background:${bg}">${inner}</span>`;
+}
+/* 读图片、居中裁成正方形、压成小体积 JPEG */
+function readAvatarFile(file, cb){
+  if(!file)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){toast('挑一张 png、jpg 或 webp 图片');return}
+  if(file.size>12*1024*1024){toast('图片太大了，换一张小点的');return}
+  const fr=new FileReader();
+  fr.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{
+      const N=240;
+      const cv=document.createElement('canvas');cv.width=N;cv.height=N;
+      const ctx=cv.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,N,N);
+      const side=Math.min(im.width,im.height);
+      ctx.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,N,N);
+      try{cb(cv.toDataURL('image/jpeg',0.82))}catch(e){toast('这张图片处理不了')}
+    };
+    im.onerror=()=>toast('这张图片打不开');
+    im.src=fr.result;
+  };
+  fr.onerror=()=>toast('读取图片失败');
+  fr.readAsDataURL(file);
+}
+
+let authMode='login', authColor=AVATAR_COLORS[3], authPrefill='', authBusy=false, authAvatarData='';
+
+function renderUserChip(){
+  const el=document.getElementById('userChip');if(!el)return;
+  if(USER){
+    el.className='user-chip on';
+    el.title='账号中心';
+    el.innerHTML=avatarHTML(USER,'uc-av','user')+`<span class="uc-txt"><b>${esc(USER.name)}</b><i>进度已保存</i></span>`;
+  }else{
+    el.className='user-chip';
+    el.title='登录 / 注册';
+    el.innerHTML=avatarHTML(null,'uc-av','user')+`<span class="uc-txt"><b>未登录</b><i>登录 / 注册</i></span>`;
+  }
+  el.onclick=openAccount;
+}
+function downloadBrowserBackup(){
+  if(!STATIC_MODE)return;
+  try{
+    const payload=window.KSLStatic.exportBackup();
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+    const a=document.createElement('a');
+    const d=new Date(),pad=n=>String(n).padStart(2,'0');
+    a.href=URL.createObjectURL(blob);
+    a.download=`格物童趣-浏览器备份-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    toast('浏览器备份已导出');
+  }catch(e){toast(e.message||'备份导出失败')}
+}
+function importBrowserBackup(){
+  if(!STATIC_MODE)return;
+  const input=document.createElement('input');
+  input.type='file';input.accept='application/json,.json';
+  input.onchange=()=>{
+    const file=input.files&&input.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const payload=JSON.parse(String(reader.result||''));
+        if(!confirm('导入会替换这个浏览器当前的账号、进度和论坛数据。确定继续吗？'))return;
+        window.KSLStatic.importBackup(payload);
+        localStorage.removeItem(TOKEN_KEY);
+        location.reload();
+      }catch(e){toast(e.message||'备份文件打不开')}
+    };
+    reader.onerror=()=>toast('备份文件读取失败');
+    reader.readAsText(file,'utf-8');
+  };
+  input.click();
+}
+function openAccount(){
+  if(!USER){showAuth('login');return}
+  const d=new Date(USER.created||Date.now());
+  modal('账号中心',`<div class="acct-card">
+      ${avatarHTML(USER,'acct-big','user','av-change')}
+      <div class="acct-meta"><h3>${esc(USER.name)}</h3>
+        <span class="acct-role">${ic('check')} 进度已保存在本机</span>
+        <div class="acct-since">${d.getFullYear()} 年 ${d.getMonth()+1} 月注册</div></div>
+    </div>
+    <div class="acct-stats">
+      <div><b>${S.done.length}</b><span>完成实验</span></div>
+      <div><b>${S.stars}</b><span>星星</span></div>
+      <div><b>${(()=>{try{return JSON.parse(localStorage.getItem(KEY+'_badges')||'[]').length}catch(e){return 0}})()}</b><span>徽章</span></div>
+      <div><b>${Object.values(S.notes||{}).filter(v=>(typeof v==='string'?v:v.text||'').trim()).length}</b><span>观察记录</span></div>
+    </div>
+    <div class="acct-actions">
+      <button class="btn btn-primary" onclick="closeModal();go('me')">${ic('user')} 我的成长</button>
+      <button class="btn btn-ghost" onclick="pickAvatar()">${ic('camera')} 换头像</button>
+      <button class="btn btn-ghost" onclick="removeAvatar()">${ic('refresh')} 用默认头像</button>
+      ${STATIC_MODE?`<button class="btn btn-ghost" onclick="downloadBrowserBackup()">${ic('book')} 导出浏览器备份</button>
+      <button class="btn btn-ghost" onclick="importBrowserBackup()">${ic('refresh')} 导入浏览器备份</button>`:''}
+      <button class="btn btn-ghost" onclick="doLogout()">${ic('back')} 退出登录</button>
+    </div>
+    <div class="acct-note">${REMOTE_MODE?'账号、头像、学习进度和论坛内容保存在公共账号服务中，在任意设备登录同一账号都能继续。':STATIC_MODE?'账号、头像、学习进度和论坛内容保存在当前浏览器中；换浏览器或清理网站数据前请先导出备份。':'账号、头像、学习进度和论坛内容都保存在这台电脑上的本机服务里。'}</div>`);
+}
+function showAuth(mode,prefill){
+  authMode=mode;authPrefill=prefill||'';authColor=AVATAR_COLORS[3];authAvatarData='';
+  const isSignup=mode==='signup';
+  modal(isSignup?'注册':'登录',`
+    <div class="auth-err" id="authErr">${ic('info')}<span></span></div>
+    <div class="auth-field"><label>昵称</label><input class="auth-input" id="aName" maxlength="12" placeholder="给自己起个名字" value="${esc(authPrefill)}" autocomplete="username"></div>
+    <div class="auth-field"><label>密码</label><input class="auth-input" id="aPass" type="password" maxlength="64" placeholder="${isSignup?'至少 6 位':'输入密码'}" autocomplete="${isSignup?'new-password':'current-password'}"></div>
+    ${isSignup?`<div class="auth-field"><label>再输一遍密码</label><input class="auth-input" id="aPass2" type="password" maxlength="64" placeholder="确认密码" autocomplete="new-password"></div>
+    <div class="auth-field"><label>头像</label><div class="av-pick">
+      <button type="button" class="av-pick-btn" id="avPreview" title="点这里选图片" onclick="document.getElementById('avFile').click()">${esc((authPrefill||'我').slice(0,1))}</button>
+      <div class="av-pick-tip">点圆圈挑一张自己的图片，不挑就用名字第一个字。<br><button type="button" id="avClear" onclick="clearAuthAvatar()" style="display:none">移除图片</button></div>
+      <input type="file" id="avFile" accept="image/*" style="display:none" onchange="onAuthAvatarFile(this)">
+    </div></div>
+    <div class="auth-field"><label>头像颜色</label><div class="color-pick" id="colorPick">${AVATAR_COLORS.map(c=>`<button class="${c===authColor?'on':''}" style="background:${c}" data-c="${c}" onclick="pickColor('${c}')"></button>`).join('')}</div></div>`:''}
+    <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="${isSignup?'doSignup()':'doLogin()'}">${isSignup?'注册':'登录'}</button>
+    <div class="auth-switch">${isSignup?`已经有账号？<a onclick="showAuth('login')">直接登录</a>`:`还没有账号？<a onclick="showAuth('signup')">注册一个</a>`}</div>
+    ${STATIC_MODE?'<div class="auth-switch" style="margin-top:5px"><a onclick="importBrowserBackup()">从浏览器备份恢复</a></div>':''}
+    <div class="auth-switch" style="margin-top:5px"><a onclick="closeModal()">先随便逛逛</a></div>
+    <div class="acct-note">${REMOTE_MODE?'登录同一账号即可在不同设备继续学习。':STATIC_MODE?'账号、头像和进度只保存在当前浏览器中。':'账号、头像和进度只保存在这台电脑上的本机服务里。'}</div>`);
+  setTimeout(()=>{const p=document.getElementById(authPrefill?'aPass':'aName');p&&p.focus()},80);
+}
+function pickColor(c){authColor=c;document.querySelectorAll('#colorPick button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+function onAuthAvatarFile(inp){
+  readAvatarFile(inp.files&&inp.files[0],data=>{
+    authAvatarData=data;
+    const p=document.getElementById('avPreview');
+    if(p)p.innerHTML=`<img src="${data}">`;
+    const c=document.getElementById('avClear');
+    if(c)c.style.display='inline';
+    toast('头像选好了');
+  });
+  inp.value='';
+}
+function clearAuthAvatar(){
+  authAvatarData='';
+  const p=document.getElementById('avPreview');
+  if(p)p.textContent=esc((authPrefill||'我').slice(0,1));
+  const c=document.getElementById('avClear');
+  if(c)c.style.display='none';
+}
+function pickAvatar(){
+  const inp=document.createElement('input');
+  inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{
+    readAvatarFile(inp.files&&inp.files[0],async data=>{
+      try{
+        const j=await api('/api/avatar',{method:'POST',body:JSON.stringify({data})});
+        USER=j.user;CUR=USER;afterAvatarChange('头像换好了');
+      }catch(e){toast(e.message)}
+    });
+  };
+  inp.click();
+}
+async function removeAvatar(){
+  try{
+    const j=await api('/api/avatar',{method:'POST',body:JSON.stringify({remove:true})});
+    USER=j.user;CUR=USER;afterAvatarChange('已换成默认头像');
+  }catch(e){toast(e.message)}
+}
+function afterAvatarChange(msg){
+  renderNav();openAccount();
+  if(currentPage==='me')go('me');
+  toast(msg);
+}
+function authErr(msg){const e=document.getElementById('authErr');if(!e)return;e.classList.add('on');e.querySelector('span').textContent=msg}
+async function doSignup(){
+  if(authBusy)return;
+  const name=(document.getElementById('aName').value||'').trim();
+  const p1=document.getElementById('aPass').value||'',p2=document.getElementById('aPass2').value||'';
+  if(name.length<2)return authErr('昵称至少写 2 个字');
+  if(p1.length<6)return authErr('密码至少 6 位');
+  if(p1!==p2)return authErr('两次输入的密码不一样');
+  authBusy=true;
+  try{
+    const j=await api('/api/register',{method:'POST',body:JSON.stringify({name,pass:p1,color:authColor,avatar:authAvatarData})});
+    closeModal();applySession(j);
+    confetti();toast(`账号建好了，${USER.name}`);
+    go('home');
+  }catch(e){authErr(e.message)}
+  finally{authBusy=false}
+}
+async function doLogin(){
+  if(authBusy)return;
+  const name=(document.getElementById('aName').value||'').trim();
+  const pw=document.getElementById('aPass').value||'';
+  if(!name)return authErr('先填昵称');
+  if(!pw)return authErr('先填密码');
+  authBusy=true;
+  try{
+    const j=await api('/api/login',{method:'POST',body:JSON.stringify({name,pass:pw})});
+    closeModal();applySession(j);
+    toast(`欢迎回来，${USER.name}`);
+    go('home');
+  }catch(e){authErr(e.message)}
+  finally{authBusy=false}
+}
+function applySession(j){
+  TOKEN=j.token;localStorage.setItem(TOKEN_KEY,TOKEN);
+  USER=j.user;CUR=USER;
+  KEY=stateKey(USER.id);
+  const remote=j.user.progress;
+  if(remote&&((remote.done||[]).length||(remote.stars||0)>0)){
+    localStorage.setItem(KEY,JSON.stringify(remote));
+  }else{
+    /* 账号里还没有进度，就把本机游客攒的带进去 */
+    const guest=JSON.parse(localStorage.getItem(stateKey())||'null');
+    if(guest&&((guest.done||[]).length||(guest.stars||0)>0))localStorage.setItem(KEY,JSON.stringify(guest));
+  }
+  S=load();updateStars();checkBadges(false);renderUserChip();
+}
+async function restoreSession(){
+  if(!TOKEN)return;
+  try{
+    const j=await api('/api/me');
+    USER=j.user;CUR=USER;KEY=stateKey(USER.id);
+    if(j.user.progress)localStorage.setItem(KEY,JSON.stringify(j.user.progress));
+    S=load();updateStars();checkBadges(false);
+    if(window.applyTheme)window.applyTheme();
+    renderNav();
+    go(currentPage); /* 无条件重绘：刷新后 currentPage 恒为 home，首页账号提示才会从游客更新为当前账号 */
+  }catch(e){
+    if(/登录|令牌|401/.test(e.message)){TOKEN='';localStorage.removeItem(TOKEN_KEY);USER=null;CUR=null;renderUserChip()}
+  }
+}
+async function doLogout(){
+  try{await api('/api/logout',{method:'POST'})}catch(e){}
+  TOKEN='';localStorage.removeItem(TOKEN_KEY);
+  USER=null;CUR=null;KEY=stateKey();S=load();
+  closeModal();updateStars();checkBadges(false);if(window.applyTheme)window.applyTheme();renderNav();go('home');
+  toast('已退出登录，进度留在账号里');
+}
+async function changeName(v){
+  if(!USER)return;
+  const name=String(v||'').trim().slice(0,12);
+  if(!name)return;
+  try{
+    const j=await api('/api/name',{method:'PUT',body:JSON.stringify({name})});
+    USER.name=j.user.name;CUR=USER;renderUserChip();renderNav();
+  }catch(e){toast(e.message)}
+}
+
+/* ==================== 导航与路由 ==================== */
+const NAV=[
+  {id:'home',name:'乐园首页',icon:'home'},
+  {id:'lab',name:'实验超市',icon:'flask'},
+  {id:'games',name:'科学游戏',icon:'game'},
+  {id:'articles',name:'科普乐园',icon:'book'},
+  {id:'me',name:'我的成长',icon:'user'},
+];
+let currentPage='home';
+function navItems(){return NAV.slice()}
+const NAV_SHORT={home:'首页',study:'课程',lab:'实验',articles:'科普',games:'游戏',tasks:'任务',me:'成长'};
+function renderNav(){
+  const list=navItems();
+  document.getElementById('mainnav').innerHTML=list.map(n=>`<button class="navpill ${currentPage===n.id?'active':''}" onclick="go('${n.id}')">${ic(n.icon)}${n.name}</button>`).join('');
+  /* 竖屏底栏只放三个主卡片，其余收进「更多」折叠面板 */
+  const MAIN=['home','lab','forum'];
+  const mainList=list.filter(n=>MAIN.includes(n.id));
+  const moreList=list.filter(n=>!MAIN.includes(n.id));
+  const moreActive=moreList.some(n=>n.id===currentPage);
+  const btnHtml=n=>`<button class="${currentPage===n.id?'active':''}" onclick="go('${n.id}')">${ic(n.icon)}<span>${NAV_SHORT[n.id]||n.name}</span></button>`;
+  document.getElementById('mobileNav').innerHTML=mainList.map(btnHtml).join('')
+    +`<button id="moreBtnHost" class="nav-more ${moreActive?'active':''}" onclick="toggleMoreNav(event)">${ic('more')}<span>${window.t?window.t('更多'):'更多'}</span></button>`
+    +`<div class="more-sheet" id="moreSheet"><div class="ms-head">${window.t?window.t('更多页面'):'更多页面'}</div><div class="ms-grid">`
+    +moreList.map(n=>`<button class="${currentPage===n.id?'active':''}" onclick="go('${n.id}')"><span class="ms-ico">${ic(n.icon)}</span><span>${NAV_SHORT[n.id]||n.name}</span></button>`).join('')
+    +`</div></div>`;
+  document.getElementById('helpBtn').innerHTML=ic('info');
+  renderUserChip();
+  updateStars();
+}
+/* 竖屏「更多」折叠面板开关 */
+function toggleMoreNav(e){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  const sheet=document.getElementById('moreSheet');if(!sheet)return;
+  const on=sheet.classList.toggle('open');
+  const btn=document.getElementById('moreBtnHost');
+  if(btn)btn.classList.toggle('active',on);
+}
+document.addEventListener('click',function(e){
+  const sheet=document.getElementById('moreSheet');if(!sheet||!sheet.classList.contains('open'))return;
+  if(e.target.closest('#moreSheet')||e.target.closest('.nav-more'))return;
+  sheet.classList.remove('open');
+});
+
+function go(page){
+  if(page==='lab'){filterCat='all';searchTerm=''}
+  currentPage=page;S.lastPage=page;save();renderNav();
+  const _sh=document.getElementById('moreSheet');if(_sh)_sh.classList.remove('open');
+  const app=document.getElementById('app');app.innerHTML='';
+  const views={home:viewHome,lab:viewLab,games:viewGames,articles:viewArticles,me:viewMe,exp:viewExp};
+  (views[page]||viewHome)(app);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+
+/* ==================== 首页 ==================== */
+function viewHome(app){
+  const stars='';
+  let s='';
+  s+=`<div class="page"><div class="hero">
+    <div class="hero-stars">${Array.from({length:8},(_,i)=>`<i style="left:${8+i*11.5}%;top:${12+(i%3)*26}%;animation-delay:${i*.4}s">${ic('sparkle')}</i>`).join('')}</div>
+    <div class="hero-inner">
+      <div class="hero-badge">${ic('sparkle')} 格物致知 · 面向小学生的科学探索乐园</div>
+      <h1><span class="glow">格物</span>童趣</h1>
+      <p>亲手做实验，探究事物的道理。<br>格物致知，从好奇开始。</p>
+      <button class="hero-cta" onclick="go('lab')">开始探索实验 ${ic('arrow')}</button>
+    </div>
+  </div>`;
+  s+=`<div class="section"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#C5B5E0">${ic('chart2')}</div><div><h2>探索领域</h2><p>四大主题，二十个实验</p></div></div></div>
+   <div class="cat-grid">${CATS.map(c=>`<button class="cat-card" style="background:${c.color}" onclick="go('lab');setTimeout(()=>setFilter('${c.id}'),60)"><span class="count">${EXPS.filter(e=>e.cat===c.id).length} 个实验</span><div class="cico">${catArt(c.id)}</div><div><h3>${c.name}</h3><span>${c.desc}</span></div></button>`).join('')}</div></div>`;
+  s+=`<div class="section"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#E8614F">${ic('flask')}</div><div><h2>热门实验</h2><p>小朋友们最喜欢动手做的实验</p></div></div><button class="more-link" onclick="go('lab')">查看全部 ${ic('arrow')}</button></div>
+   <div class="exp-grid">${EXPS.slice(0,6).map(expCard).join('')}</div></div>`;
+  s+=`<div class="daily"><div class="daily-ico">${ic('bulb')}</div><div class="daily-txt"><div class="daily-tag">${ic('sparkle')} 今日趣味科普</div><h3>每天知道一点点</h3><p id="dailyText">${DAILY[Math.floor(Math.random()*DAILY.length)]}</p></div><button onclick="nextDaily()">换一条 ${ic('refresh')}</button></div>`;
+  s+=`<div class="footer">格物童趣 · 小实验说明书 · 数据保存在本机</div></div>`;
+  app.innerHTML=s;
+}
+function nextDaily(){const el=document.getElementById('dailyText');let n;do{n=DAILY[Math.floor(Math.random()*DAILY.length)]}while(n===el.textContent.trim()&&DAILY.length>1);el.textContent=n}
+
+/* ==================== 实验超市 ==================== */
+let filterCat='all',searchTerm='';
+function expCard(e){
+  const done=S.done.includes(e.id),fav=S.favs.includes(e.id);
+  return `<div class="exp-card" onclick="openExp('${e.id}')">
+    <div class="exp-cover" style="background:${e.color}">
+      <span class="level-pill">${ic('star')} 难度 ${e.level}</span>
+      <button class="fav-btn ${fav?'on':''}" onclick="event.stopPropagation();toggleFav('${e.id}')" title="收藏">${icFill('heart')}</button>
+      <div class="big-ico">${ic(e.icon)}</div>
+    </div>
+    <div class="exp-body">
+      <div class="exp-cat">${CATMAP[e.cat].name}</div>
+      <h3>${e.name}</h3><p>${e.tagline}</p>
+      <div class="exp-meta"><span>${ic('clock')} ${e.time>=1440?Math.round(e.time/1440)+' 天':e.time+' 分钟'}</span>${done?`<span class="done-badge">${ic('check')} 已完成</span>`:`<span>${ic('eye')} ${e.steps.length} 步操作</span>`}</div>
+    </div></div>`;
+}
+function toggleFav(id){const i=S.favs.indexOf(id);if(i>=0)S.favs.splice(i,1);else S.favs.push(id);save();toast(i>=0?'已取消收藏':'已加入收藏 ♥');currentPage==='lab'?viewLab(document.getElementById('app')):go(currentPage)}
+function setFilter(c){filterCat=c;const app=document.getElementById('app');viewLab(app);document.querySelectorAll('.filter-chips .chip').forEach(b=>b.classList.toggle('active',b.dataset.c===c))}
+function viewLab(app){
+  let list=EXPS.filter(e=>(filterCat==='all'||e.cat===filterCat)&&(e.name+e.tagline+CATMAP[e.cat].name).includes(searchTerm));
+  const favOnly=app.dataset.fav==='1';
+  if(favOnly)list=list.filter(e=>S.favs.includes(e.id));
+  let s=`<div class="page"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#8BB4F7">${ic('flask')}</div><div><h2>实验超市</h2><p>选一个感兴趣的实验，动手试一试。</p></div></div></div>`;
+  s+=`<div class="toolbar"><div class="search-box">${ic('search')}<input id="searchInput" placeholder="搜索实验名称或关键词…" value="${searchTerm}"></div>
+   <button class="chip ${favOnly?'active':''}" onclick="toggleFavView()">${icFill('heart')} 我的收藏</button></div>`;
+  s+=`<div class="filter-chips" style="margin-bottom:22px">
+   <button class="chip ${filterCat==='all'?'active':''}" data-c="all" onclick="setFilter('all')">全部实验</button>
+   ${CATS.map(c=>`<button class="chip ${filterCat===c.id?'active':''}" data-c="${c.id}" onclick="setFilter('${c.id}')">${c.name}</button>`).join('')}
+   <button class="chip ${filterCat==='done'?'active':''}" data-c="done" onclick="setFilter('done')">已完成</button></div>`;
+  if(filterCat==='done')list=EXPS.filter(e=>S.done.includes(e.id));
+  s+=`<div class="exp-grid" id="expGrid">${list.length?list.map(expCard).join(''):`<div class="empty" style="grid-column:1/-1">${ic('search')}<h3>没有找到相关实验</h3><p>换个关键词或分类试试看</p></div>`}</div>`;
+  s+=`<div class="footer">已解锁 ${S.done.length} / ${EXPS.length} 个实验 ， 每完成一个实验都能获得星星奖励</div></div>`;
+  app.innerHTML=s;
+  document.getElementById('searchInput').addEventListener('input',e=>{searchTerm=e.target.value.trim();document.getElementById('expGrid').innerHTML=EXPS.filter(x=>(filterCat==='all'||filterCat==='done'&&S.done.includes(x.id)||x.cat===filterCat)&&(x.name+x.tagline+CATMAP[x.cat].name).includes(searchTerm)).map(expCard).join('')||`<div class="empty" style="grid-column:1/-1">${ic('search')}<h3>没有找到相关实验</h3><p>换个关键词或分类试试看</p></div>`});
+}
+function toggleFavView(){const app=document.getElementById('app');app.dataset.fav=app.dataset.fav==='1'?'0':'1';viewLab(app)}
+
+/* ==================== 实验详情 ==================== */
+let currentExp=null;
+function openExp(id){currentExp=EXPS.find(e=>e.id===id);go('exp')}
+function viewExp(app){
+  const e=currentExp;if(!e){go('lab');return}
+  const done=S.done.includes(e.id);
+  let s=`<div class="page"><div class="back-link" onclick="go('lab')">${ic('back')} 返回实验超市</div>
+   <div class="detail-grid"><div>
+     <div class="panel"><div class="detail-head" style="background:${e.color}"><div class="d-ico">${ic(e.icon)}</div><div><h2>${e.name}</h2><div class="d-tags"><span class="d-tag">${CATMAP[e.cat].name}</span><span class="d-tag">难度 ${'★'.repeat(e.level)}</span><span class="d-tag">${e.time>=1440?Math.round(e.time/1440)+' 天':e.time+' 分钟'}</span></div></div></div>
+       <div class="panel-pad"><h3>${ic('eye')} 实验目标</h3><p style="font-size:14px;line-height:1.7;color:var(--ink-soft)">${e.goal}</p>
+         <div class="sim-box"><div class="sim-title">${ic('sparkle')} 互动实验室，动手试一试</div>
+           <div class="sim-stage" id="simStage"></div>
+           <div class="sim-controls" id="simControls"></div>
+           <div class="sim-hint">${ic('bulb')} 小贴士：${e.observe}</div>
+           <div class="sim-feedback" id="simFeedback"></div>
+         </div>
+       </div></div></div>
+     <div>
+       <div class="panel panel-pad" style="margin-bottom:18px"><h3>${ic('puzzle')} 准备材料</h3><div class="mat-list">${e.materials.map(m=>`<span class="mat-item">${ic('check')}${m}</span>`).join('')}</div></div>
+       <div class="panel panel-pad" style="margin-bottom:18px"><h3>${ic('chart')} 实验步骤</h3><ol class="step-list">${e.steps.map(st=>`<li>${st}</li>`).join('')}</ol></div>
+       <div class="panel panel-pad"><h3>${ic('bulb')} 科学原理</h3><div class="principle-box">${e.principle}</div></div>
+     </div></div>
+   <div class="panel panel-pad" style="margin-top:20px"><h3>${ic('book')} 我的观察记录</h3>
+     <textarea class="note-area" id="noteArea" placeholder="把你在实验中看到的、想到的写下来吧……">${S.notes[e.id]||''}</textarea>
+     <div class="btn-row"><button class="btn btn-ghost" onclick="saveNote('${e.id}')">${ic('check')} 保存记录</button>
+       <button class="btn ${done?'btn-ghost':'btn-green'}" id="finishBtn" onclick="finishExp('${e.id}')">${done?ic('check')+' 已完成':ic('trophy')+' 完成实验'}</button>
+       <button class="btn btn-primary" onclick="expQuiz('${e.id}')">${ic('question')} 小测验</button></div></div>
+   </div>`;
+  app.innerHTML=s;initSim(e.sim);
+}
+function saveNote(id){const v=document.getElementById('noteArea').value.trim();S.notes[id]=v;if(v&&!S.notesSaved){S.notesSaved=true}save();if(v&&S.noteCount===0){S.noteCount=1;save();checkBadges(true)}else toast('观察记录已保存 ✓')}
+function finishExp(id){if(completeExp(id)){addStars(10,'完成实验');confetti();viewExp(document.getElementById('app'))}else toast('这个实验已经完成过 ✓')}
+/* 模拟流程走完时自动结算：记完成、加星、更新按钮，已完成的实验不重复加星 */
+function simDone(){
+  if(!currentExp)return;
+  const id=currentExp.id;
+  if(S.done.includes(id))return;
+  completeExp(id);
+  addStars(10,'实验完成');
+  confetti();
+  const b=document.getElementById('finishBtn');
+  if(b){b.classList.remove('btn-green');b.classList.add('btn-ghost');b.innerHTML=ic('check')+' 已完成'}
+}
+function expQuiz(id){
+  const e=EXPS.find(x=>x.id===id),q=e.quiz;
+  modal('实验小测验',`<div class="quiz-q"><h3>${q.q}</h3><div id="expOpts">${q.options.map((o,i)=>`<button class="opt" onclick="answerExpQuiz('${e.id}',${i},${q.answer},'${q.explain.replace(/'/g,"\\'")}')"><span class="ok">${'ABCD'[i]}</span>${o}</button>`).join('')}</div><div id="expExpl" style="margin-top:14px"></div></div>`);
+}
+function answerExpQuiz(id,i,a,explain){
+  document.querySelectorAll('#expOpts .opt').forEach((b,idx)=>{b.disabled=true;if(idx===a)b.classList.add('correct');if(idx===i&&i!==a)b.classList.add('wrong')});
+  document.getElementById('expExpl').innerHTML=`<div class="principle-box">${i===a?'答对啦！':'再想一想~ '} ${explain}</div>`;
+  if(i===a){if(!S.quizDone.includes(id)){S.quizDone.push(id);S.quizCorrect++;save();addStars(3,'答对啦！')}else toast('答对了。这题的星星已经领过')}
+}
+
+/* ==================== 互动模拟器 ==================== */
+function simFeedback(msg){const f=document.getElementById('simFeedback');if(f){f.textContent=msg;f.classList.add('show')}}
+function initSim(type){
+  if(typeof window.__cleanupSim==='function'){try{window.__cleanupSim()}catch(e){}window.__cleanupSim=null}
+  const st=document.getElementById('simStage'),ct=document.getElementById('simControls');if(!st)return;
+  const fn={milk:simMilk,volcano:simVolcano,water:simWater,circuit:simCircuit,bubbles:simBubbles,rainbow:simRainbow,plant:simPlant,moon:simMoon,static:simStatic,sound:simSound,bridge:simBridge,eco:simEco,air:simAir,magnet:simMagnet,boil:simBoil,dissolve:simDissolve,threestate:simThreestate,observe:simWaterObserve,shadow:simShadow,conductor:simConductor,weather:simWeather,lever:simLever,solar:simSolar,eclipse:simEclipse,machine:simSimpleMachine}[type];
+  if(fn)fn(st,ct);else{st.innerHTML=`<div style="display:grid;place-items:center;height:100%;font-size:48px">${ic('flask')}</div>`;ct.innerHTML=''}
+}
+function simMilk(st,ct){
+  st.className='sim-stage scene-milk';
+  st.innerHTML=`<div class="milk-plate empty" id="milkPlate"><div class="milk-surface" id="milkSurface"></div><div id="milkSpots"></div></div><div class="milk-center-tip" id="milkTip">${sico('milk',30)} 一个空盘子<br><span>先倒入牛奶，铺满盘底</span></div>`;
+  let poured=false,dropped=false;
+  ct.innerHTML=`<button class="btn btn-primary" id="milkBtn0" onclick="pourMilk()">${sico('milk',18)} ① 倒入牛奶</button><button class="btn btn-ghost" id="milkBtn1" onclick="dropColorOnly()">${ic('droplet')} ② 滴入色素</button><button class="btn btn-ghost" id="milkBtn2" onclick="addSoap()">${ic('sparkle')} ③ 棉签蘸洗洁精点中央</button><button class="btn btn-ghost" onclick="resetMilk()">${ic('refresh')} 重新开始</button>`;
+  const colors=['#f4386f','#f7941d','#2fae5b','#2f7fe0','#8b4fd0'];
+  window.pourMilk=()=>{
+    if(poured){simFeedback('牛奶已经倒好，接下来点「② 滴入色素」。');return}
+    poured=true;
+    const tip=document.getElementById('milkTip');
+    tip.innerHTML=`${sico('milk',30)} 一盘牛奶<br><span>像小镜子一样光滑，滴几滴色素试试</span>`;
+    document.getElementById('milkPlate').classList.remove('empty');
+    document.getElementById('milkSurface').classList.add('filling');
+    document.getElementById('milkBtn0').classList.remove('btn-primary');document.getElementById('milkBtn0').classList.add('btn-ghost');
+    document.getElementById('milkBtn1').classList.add('btn-primary');document.getElementById('milkBtn1').classList.remove('btn-ghost');
+    simFeedback('牛奶铺满了盘底。表面很平整，这层平整的膜就是表面张力。现在点「② 滴入色素」。');
+  };
+  window.dropColorOnly=()=>{
+    if(!poured){simFeedback('盘子里还是空的，先点「① 倒入牛奶」。');return}
+    const host=document.getElementById('milkSpots');host.innerHTML='';
+    document.getElementById('milkTip').classList.add('hidden');
+    // 色点集中分布在牛奶中央附近（棉签稍后点在正中央）
+    const pos=[[44,40],[56,42],[50,50],[41,52],[58,36]];
+    for(let i=0;i<5;i++){const s=document.createElement('div');s.className='milk-spot';s.style.background=colors[i];s.style.left=(pos[i][0]+Math.random()*4-2)+'%';s.style.top=(pos[i][1]+Math.random()*4-2)+'%';host.appendChild(s)}
+    dropped=true;
+    document.getElementById('milkBtn1').classList.add('btn-primary');document.getElementById('milkBtn1').classList.remove('btn-ghost');
+    document.getElementById('milkBtn2').classList.add('btn-ghost');document.getElementById('milkBtn2').classList.remove('btn-primary');
+    simFeedback('色素聚成几个小圆点，几乎没有移动。接下来用棉签蘸一点洗洁精，点在牛奶中央。');
+  };
+  window.addSoap=()=>{
+    if(!poured){simFeedback('盘子里还是空的，先点「① 倒入牛奶」。');return}
+    if(!dropped){simFeedback('请先点「② 滴入色素」，再点洗洁精观察变化。');return}
+    const host=document.getElementById('milkSpots');
+    const spots=[...host.querySelectorAll('.milk-spot')];
+    spots.forEach((s,i)=>{
+      s.classList.add('bursting');
+      // 每个色点扩散成一朵鲜艳的多层涟漪
+      for(let k=0;k<3;k++){
+        const d=document.createElement('div');d.className='milk-drop';
+        d.style.color=colors[i];
+        d.style.left=s.style.left;d.style.top=s.style.top;
+        d.style.animationDelay=(i*.08+k*.18)+'s';
+        host.appendChild(d);
+      }
+    });
+    setTimeout(()=>host.querySelectorAll('.milk-drop').forEach(e=>e.remove()),3200);
+    simFeedback('洗洁精碰到中间那片膜，把它变松了。周围的牛奶随即把色素往外拉，颜色很快散开。');
+    simDone();
+  };
+  window.resetMilk=()=>{const host=document.getElementById('milkSpots');host.innerHTML='';poured=false;dropped=false;const plate=document.getElementById('milkPlate');plate.classList.add('empty');const surface=document.getElementById('milkSurface');surface.classList.remove('filling');const tip=document.getElementById('milkTip');tip.innerHTML=`${sico('milk',30)} 一个空盘子<br><span>先倒入牛奶，铺满盘底</span>`;tip.classList.remove('hidden');document.getElementById('milkBtn0').classList.add('btn-primary');document.getElementById('milkBtn0').classList.remove('btn-ghost');document.getElementById('milkBtn1').classList.remove('btn-primary');document.getElementById('milkBtn1').classList.add('btn-ghost');document.getElementById('milkBtn2').classList.remove('btn-primary');document.getElementById('milkBtn2').classList.add('btn-ghost');simFeedback('已重置，先倒入牛奶。')};
+}
+function simVolcano(st,ct){
+  st.className='sim-stage scene-volcano';
+  // 三步对应实验步骤：放纸杯 → 加材料 → 倒白醋喷发
+  st.innerHTML=`<div class="volcano-mount" id="volMount"></div><div class="lava-flow fl-l" id="flowL"></div><div class="lava-flow fl-r" id="flowR"></div><div class="volcano-mouth"></div><div class="vol-mix" id="volMix"></div><div class="volcano-foam" id="foam"></div><div class="lava-pool" id="lavaPool"></div><div id="lavaBits"></div><div class="volcano-caption">${sico('volcano',22)} 托盘中央的纸杯火山</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="volBtn" onclick="volStep()">${ic('plus')} 第一步：放入纸杯当火山口</button><button class="btn btn-ghost" onclick="resetVolcano()">${ic('refresh')} 再来一次</button>`;
+  let vstep=0,timers=[];
+  window.__cleanupSim=()=>{timers.forEach(t=>clearTimeout(t));timers=[]};
+  window.volStep=()=>{
+    const btn=document.getElementById('volBtn');
+    if(vstep>=3){simFeedback('喷发结束。点「再来一次」可以重做。');return}
+    vstep++;
+    if(vstep===1){
+      document.getElementById('volMix').classList.add('show');
+      btn.innerHTML=`${ic('flask')} 第二步：加小苏打、洗洁精、红色色素`;
+      simFeedback('纸杯放在托盘中央当火山口。接下来往杯里加两勺小苏打、一点洗洁精和几滴红色色素，搅一搅。');
+    }
+    else if(vstep===2){
+      document.getElementById('volMix').classList.add('ready');
+      btn.innerHTML=`${ic('flame')} 第三步：一次倒入约半杯白醋`;
+      simFeedback('混合物准备好了。倒白醋前往后退一小步，马上就会喷发。');
+    }
+    else{
+      timers.forEach(t=>clearTimeout(t));timers=[];
+      const foam=document.getElementById('foam');foam.classList.remove('go');void foam.offsetWidth;foam.classList.add('go');
+      const pool=document.getElementById('lavaPool');pool.classList.remove('go');void pool.offsetWidth;pool.classList.add('go');
+      ['flowL','flowR'].forEach(id=>{const fl=document.getElementById(id);if(fl){fl.classList.remove('go');void fl.offsetWidth;fl.classList.add('go')}});
+      const host=document.getElementById('lavaBits');host.innerHTML='';
+      for(let i=0;i<14;i++){
+        const bl=document.createElement('div');bl.className='lava-bit';
+        const sz=10+Math.random()*14;
+        bl.style.width=bl.style.height=sz+'px';
+        const side=i%2===0?-1:1;
+        const dx=side*(34+Math.random()*76);
+        bl.style.setProperty('--dx',dx+'px');
+        bl.style.setProperty('--rise',(30+Math.random()*45)+'px');
+        // 山坡在水平偏移 dx 处的高度：锥底半宽150、火山口半宽30、高170
+        const land=170*(150-Math.abs(dx))/120-2;
+        bl.style.setProperty('--fall',(158-land)+'px');
+        bl.style.animationDelay=(i*0.06)+'s';
+        host.appendChild(bl);
+      }
+      timers.push(setTimeout(()=>{const h=document.getElementById('lavaBits');if(h)h.innerHTML=''},3600));
+      btn.innerHTML=`${ic('sparkle')} 喷发完成`;
+      simFeedback('小苏打和白醋反应，放出大量二氧化碳气泡。洗洁精把气泡裹成厚厚的红色泡沫，从火山口涌出，顺着山坡流下来。');
+      simDone();
+    }
+  };
+  window.resetVolcano=()=>{
+    vstep=0;timers.forEach(t=>clearTimeout(t));timers=[];
+    const f=document.getElementById('foam');if(f)f.classList.remove('go');
+    const lp=document.getElementById('lavaPool');if(lp)lp.classList.remove('go');
+    ['flowL','flowR'].forEach(id=>{const fl=document.getElementById(id);if(fl)fl.classList.remove('go')});
+    const hb=document.getElementById('lavaBits');if(hb)hb.innerHTML='';
+    const mix=document.getElementById('volMix');if(mix)mix.classList.remove('show','ready');
+    const btn=document.getElementById('volBtn');
+    if(btn)btn.innerHTML=`${ic('plus')} 第一步：放入纸杯当火山口`;
+    simFeedback('火山恢复平静。重新放纸杯，可以再做一次。');
+  };
+}
+function simWater(st,ct){
+  st.className='sim-stage scene-water';st.innerHTML=`<div class="water-line"></div><div id="objHolder"></div><div class="water-tip">${sico('drop2',22)} 把物品放进水里，看看会怎样？</div>`;
+  // 每个物体有独立的水平位置，避免挤在中间；浮的贴水面、沉的到水底
+  const objs=[
+    {i:'stone',n:'石子',float:false,x:16,y:80},
+    {i:'leaf',n:'树叶',float:true,x:33,y:35},
+    {i:'coin',n:'硬币',float:false,x:50,y:83},
+    {i:'block',n:'积木',float:true,x:67,y:36},
+    {i:'bottle',n:'塑料瓶',float:true,x:84,y:33}
+  ];
+  ct.innerHTML=objs.map((o,i)=>`<button class="btn btn-ghost" onclick="dropObj(${i})">${sico(o.i,20)} ${o.n}</button>`).join('');
+  window.dropObj=(i)=>{
+    const o=objs[i],h=document.getElementById('objHolder');
+    const old=h.querySelector('[data-obj="'+i+'"]');if(old)old.remove();
+    const d=document.createElement('div');d.className='float-obj';d.dataset.obj=i;
+    d.style.left=o.x+'%';d.style.top='-16%';
+    d.innerHTML=`<span class="float-ico">${sico(o.i,32)}</span><span class="float-name">${o.n}</span>`;
+    h.appendChild(d);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.top=o.y+'%'}));
+    simFeedback(`${o.n}${o.float?'浮在了水面上 ✓':'沉到了水底 ↓'}，${o.float?'密度比水小':'密度比水大'}`);
+    if(h.children.length>=objs.length)simDone();
+  };
+}
+function simCircuit(st,ct){
+  st.className='sim-stage scene-circuit';
+  // SVG 精确绘制闭合回路：电池正极→上导线→灯泡左接点，灯泡右接点→下导线→电池负极
+  st.innerHTML=`<div class="circ-title">简单电路 <small>电源 → 导线 → 灯泡 → 导线 → 电源</small></div><div class="circ-step-badge" id="circStep">第 1 / 4 步：认识电池</div>
+  <svg class="circ-svg" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet" aria-label="简单电路示意图">
+    <defs>
+      <linearGradient id="gBat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEFC2"/><stop offset="1" stop-color="#F0C878"/></linearGradient>
+      <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDF1F8"/><stop offset="1" stop-color="#93A2B8"/></linearGradient>
+      <radialGradient id="gGlass" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#55637E"/><stop offset="1" stop-color="#333E52"/></radialGradient>
+      <radialGradient id="gHalo"><stop offset="0" stop-color="rgba(255,232,140,.85)"/><stop offset="55%" stop-color="rgba(255,224,102,.35)"/><stop offset="100%" stop-color="rgba(255,224,102,0)"/></radialGradient>
+    </defs>
+    <path id="wireTop" class="c-wire" pathLength="100" d="M152 138 L152 52 L476 52 L476 152"/>
+    <path id="wireBottom" class="c-wire" pathLength="100" d="M524 152 L524 230 L312 230 L312 138"/>
+    <path id="flowTop" class="c-flow" d="M152 138 L152 52 L476 52 L476 152"/>
+    <path id="flowBottom" class="c-flow" d="M524 152 L524 230 L312 230 L312 138"/>
+    <g>
+      <rect class="c-nub" x="150" y="127" width="22" height="22" rx="4"/>
+      <rect class="c-nub" x="292" y="127" width="22" height="22" rx="4"/>
+      <rect class="c-battery-body" x="170" y="108" width="122" height="60" rx="10"/>
+      <rect class="c-cell" x="206" y="120" width="24" height="36" rx="4"/>
+      <rect class="c-cell" x="234" y="120" width="24" height="36" rx="4"/>
+      <text class="c-pol plus" x="188" y="138">+</text>
+      <text class="c-pol minus" x="276" y="138">−</text>
+      <text class="c-label" x="231" y="92">电池（电源）</text>
+      <text class="c-sublabel" x="231" y="192">红色 + 是正极　蓝色 − 是负极</text>
+    </g>
+    <g class="c-bulb" id="bulbUnit">
+      <!-- 写实教学小电珠：玻璃泡 + 双支柱钨丝 + 螺纹金属灯帽 + 绝缘座 + 两个接线焊点 -->
+      <circle class="c-halo" cx="500" cy="80" r="78"/>
+      <circle class="c-bulb-glass" cx="500" cy="80" r="44"/>
+      <ellipse class="c-shine" cx="484" cy="62" rx="13" ry="9" transform="rotate(-28 484 62)"/>
+      <path class="c-support" d="M488 122 L488 64"/>
+      <path class="c-support" d="M512 122 L512 64"/>
+      <path class="c-filament" d="M488 64 L494 76 L500 62 L506 76 L512 64"/>
+      <rect class="c-bulb-base" x="476" y="120" width="48" height="18" rx="3"/>
+      <line class="c-thread" x1="481" y1="126" x2="519" y2="126"/>
+      <line class="c-thread" x1="481" y1="131" x2="519" y2="131"/>
+      <line class="c-thread" x1="481" y1="136" x2="519" y2="136"/>
+      <rect class="c-insulate" x="484" y="138" width="32" height="8" rx="2"/>
+      <circle class="c-contact" cx="476" cy="152" r="7"/>
+      <circle class="c-contact" cx="524" cy="152" r="7"/>
+      <text class="c-label" x="500" y="180">小灯泡（用电器）</text>
+    </g>
+  </svg>
+  <div class="circ-legend"><span>🟡 导线</span><span>① 正极→灯泡</span><span>② 灯泡→负极</span><span>③ 闭合发亮</span></div>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="circNext" onclick="circuitNext()">${ic('plus')} 连接正极导线</button><button class="btn btn-ghost" id="circBreak" onclick="breakCircuit()">${ic('close')} 断开一处（对照）</button><button class="btn btn-ghost" onclick="resetCircuit()">${ic('refresh')} 全部断开</button>`;
+  let step=0,open=false;
+  const badge=()=>document.getElementById('circStep');
+  const next=()=>document.getElementById('circNext');
+  const paint=()=>{
+    const nb=next();if(nb)nb.disabled=step>=3;
+    document.getElementById('wireTop').classList.toggle('show',step>=1);
+    document.getElementById('wireBottom').classList.toggle('show',step>=2);
+    const closed=step>=3&&!open;
+    document.getElementById('flowTop').classList.toggle('go',closed);
+    document.getElementById('flowBottom').classList.toggle('go',closed);
+    document.getElementById('bulbUnit').classList.toggle('on',closed);
+    document.getElementById('wireTop').style.strokeDasharray=open?'8 7':'';
+    document.getElementById('wireBottom').style.strokeDasharray=open?'8 7':'';
+    const names=['认识电池','正极接灯泡','负极接灯泡',open?'断开一处：灯灭了':'闭合回路'];
+    badge().textContent=`第 ${Math.min(step+1,4)} / 4 步：${names[Math.min(step,3)]}`;
+  };
+  window.circuitNext=()=>{
+    if(step>=3){simFeedback('电路已经是闭合回路，灯泡亮着。点「全部断开」可以重新连接。');return}
+    step++;paint();
+    if(step===1)next().innerHTML=`${ic('plus')} 连接负极导线`;
+    if(step===2)next().innerHTML=`${ic('sparkle')} 观察灯泡是否变亮`;
+    const msgs=[
+      '先找到电池的正极（+）和负极（−）。第一根导线把正极接到灯泡的一个接点上。',
+      '第二根导线把灯泡另一个接点接回电池负极，形成完整回路。',
+      '灯泡亮了！电流从电池正极出发，经过灯泡回到负极，形成闭合回路。'
+    ];
+    if(step>=3)simDone();
+    simFeedback(msgs[step-1]);
+  };
+  window.breakCircuit=()=>{
+    if(step<3){simFeedback('先把正极导线和负极导线都接好，再来做「断开一处」的对照。');return}
+    open=!open;paint();
+    simFeedback(open?'断开一处，电流没有完整回路，灯泡马上熄灭。电路必须闭合才会亮。再点一次就能接回去。':'重新接好断点，回路闭合，灯泡又亮了。');
+  };
+  window.resetCircuit=()=>{step=0;open=false;paint();next().innerHTML=`${ic('plus')} 连接正极导线`;simFeedback('所有导线已拆下，回路断开，灯泡熄灭。请重新连接。')};
+}
+function simBubbles(st,ct){
+  st.className='sim-stage scene-bubbles';
+  // 杯子内部单独做一个容器，葡萄干和气泡都被限制在杯内
+  st.innerHTML=`<div class="soda-glass"><div class="glass-inner" id="glassInner"><div id="raisinHolder"></div><div id="bubbleHolder"></div></div></div><div class="glass-caption">${sico('soda',24)} 一杯汽水（要刚开封、气泡足）</div><div class="glass-credit">照片：Wikimedia Commons / CC BY-SA 4.0</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" onclick="startBubbles()">${ic('sparkle')} 放入葡萄干</button><button class="btn btn-ghost" onclick="stopBubbles()">${ic('refresh')} 重新开始</button>`;
+  let running=false,bubbleTimer=null,ticks=0;
+  window.__cleanupSim=()=>{running=false;clearTimeout(bubbleTimer);bubbleTimer=null};
+  window.startBubbles=()=>{
+    if(running)return;running=true;
+    const holder=document.getElementById('raisinHolder');
+    for(let i=0;i<5;i++){
+      const r=document.createElement('div');r.className='raisin';
+      r.style.left=(14+i*17)+'%'; // 均匀分布在杯内 14%~82%
+      r.style.setProperty('--rot',(Math.random()*26-13).toFixed(1)+'deg');
+      r.style.setProperty('--flip', Math.random()<0.5? '1' : '-1');
+      const rw=32+Math.random()*4;r.style.width=rw+'px';r.style.height=(rw*0.67+Math.random()*2)+'px';r.style.marginLeft=(-rw/2)+'px';
+      holder.appendChild(r);
+      (function(raisin,idx){
+        const beat=()=>{
+          if(!running)return;
+          raisin.classList.add('rising');
+          setTimeout(()=>{raisin.classList.remove('rising');raisin.classList.add('sinking');setTimeout(()=>{raisin.classList.remove('sinking');if(running)setTimeout(beat,300+idx*90)},1200+idx*120)},1700+idx*150);
+        };
+        setTimeout(beat,500+idx*400);
+      })(r,i);
+    }
+    const puff=()=>{
+      if(!running||!st.isConnected)return;
+      const host=document.getElementById('bubbleHolder');if(!host)return;
+      const b=document.createElement('div');b.className='bubble';const sz=6+Math.random()*11;
+      b.style.width=b.style.height=sz+'px';b.style.left=(8+Math.random()*82)+'%';
+      b.style.animationDuration=(1.3+Math.random()*1.3)+'s';b.classList.add('up');
+      host.appendChild(b);setTimeout(()=>b.remove(),3000);
+      ticks++;
+      // 汽水里的气越来越少：气泡逐渐变稀，葡萄干最后会停下来
+      const delay=ticks<25?160:ticks<55?280:ticks<85?460:760;
+      bubbleTimer=setTimeout(puff,delay);
+    };
+    bubbleTimer=setTimeout(puff,160);
+    simFeedback('气泡附在葡萄干上，把它托到水面。到水面气泡破了，葡萄干又沉下去。这样一上一下，就是「跳舞」。汽水里的气会越来越少，跳一会儿就停。');
+    simDone();
+  };
+  window.stopBubbles=()=>{running=false;clearTimeout(bubbleTimer);bubbleTimer=null;ticks=0;const rh=document.getElementById('raisinHolder'),bh=document.getElementById('bubbleHolder');if(rh)rh.innerHTML='';if(bh)bh.innerHTML='';simFeedback('汽水平静下来，可以再放一次葡萄干。')};
+}
+function simRainbow(st,ct){
+  st.className='sim-stage scene-rainbow';
+  const colors=[['#F0453F','红'],['#F59B34','橙'],['#F2D24B','黄'],['#63BE72','绿'],['#3D92E5','蓝'],['#5D63C9','靛'],['#A052C8','紫']];
+  const rays=colors.map(([c],i)=>`<path id="rbRay${i}" d="M330 148 L558 ${158+i*15}" stroke="${c}" stroke-width="5.5" stroke-linecap="round" fill="none" opacity="0" style="transition:opacity .6s ${i*.07}s"/>`).join('');
+  const chips=colors.map(([c,n],i)=>`<g id="rbChip${i}" opacity="0" style="transition:opacity .5s ${i*.08}s"><rect x="${366+i*31}" y="264" width="27" height="24" rx="5" fill="${c}" stroke="#fff" stroke-width="1.5"/><text x="${379.5+i*31}" y="281" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${n}</text></g>`).join('');
+  st.innerHTML=`<svg class="rb-svg" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet">
+    <defs><linearGradient id="prismG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EAF6FF" stop-opacity=".75"/><stop offset="1" stop-color="#8FBCEB" stop-opacity=".85"/></linearGradient></defs>
+    <rect x="18" y="66" width="86" height="150" rx="6" fill="#24406E" stroke="#7EA6D8" stroke-width="3"/>
+    <rect x="27" y="74" width="68" height="134" rx="3" fill="#BFE2FA" opacity=".85"/>
+    <circle cx="60" cy="112" r="15" fill="#FFE27A"/><path d="M60 88 V80 M60 144 V152 M36 112 H28 M84 112 H92 M43 95 L37 89 M77 129 L83 135 M77 95 L83 89 M43 129 L37 135" stroke="#FFE27A" stroke-width="3" stroke-linecap="round"/>
+    <path d="M27 74 Q42 100 27 130 Q42 160 27 208" fill="#4E6FA8" opacity=".9"/><path d="M95 74 Q80 100 95 130 Q80 160 95 208" fill="#4E6FA8" opacity=".9"/>
+    <path id="rbIn" d="M96 140 L274 140" stroke="#FFF8D8" stroke-width="5" stroke-linecap="round" opacity="0" style="transition:opacity .6s"/>
+    <polygon points="300,70 250,190 350,190" fill="url(#prismG)" stroke="#DCEEFF" stroke-width="3" stroke-linejoin="round"/>
+    <path id="rbGlow" d="M300 70 L250 190 L350 190 Z" fill="#BFE4FF" opacity="0" style="transition:opacity .6s"/>
+    <path id="rbOutWhite" d="M330 148 L390 168" stroke="#FFF8D8" stroke-width="5" stroke-linecap="round" opacity="0" style="transition:opacity .6s"/>
+    <g id="rbRays">${rays}</g>
+    <rect x="558" y="120" width="18" height="150" rx="4" fill="#FFFFFF" opacity=".94" stroke="#DCE8FF" stroke-width="2"/>
+    <text x="300" y="215" text-anchor="middle" fill="#DCE8FF" font-size="13" font-weight="800">三棱镜（尖朝上）</text>
+    <text x="567" y="112" text-anchor="middle" fill="#DCE8FF" font-size="12" font-weight="800">白纸屏</text>
+    <text id="rbLabelRed" x="452" y="152" text-anchor="end" fill="#FFD8D5" font-size="11" font-weight="800" opacity="0" style="transition:opacity .6s">红光·偏折最小</text>
+    <text id="rbLabelViolet" x="452" y="250" text-anchor="end" fill="#E3CCF5" font-size="11" font-weight="800" opacity="0" style="transition:opacity .6s">紫光·偏折最大</text>
+    <g id="rbChips">${chips}</g>
+  </svg><div class="rb-step" id="rbStep">第 1 / 4 步：拉上窗帘，只留一束光</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="rbBtn" onclick="rbNext()">${ic('arrow')} 下一步</button><button class="btn btn-ghost" onclick="rbReset()">${ic('refresh')} 重新开始</button>`;
+  let step=0;
+  const names=['拉上窗帘，只留一束光','让阳光穿过三棱镜','调整角度，找到彩色光带','数一数有几种颜色'];
+  const notes=[
+    '窗帘只留一道缝，一束白光射进暗房间。注意：绝对不要用眼睛直接看太阳，只看白纸上的光带。',
+    '白光从空气进入玻璃时会拐弯，这叫折射。白光看着是白的，其实里面藏着好多种颜色。',
+    '转动棱镜调整角度：不同颜色的光偏折不一样，红光偏得最少（在上面），紫光偏得最多（在下面），白纸上出现七色光带，这就是光的色散。',
+    '数一数：红、橙、黄、绿、蓝、靛、紫，一共 7 种颜色。雨后彩虹也是小水滴把阳光这样分出来的。'
+  ];
+  const paint=()=>{
+    const set=(id,op)=>{const el=document.getElementById(id);if(el)el.setAttribute('opacity',op)};
+    set('rbIn',step>=1?1:0);set('rbGlow',step>=1?.35:0);set('rbOutWhite',step===1?1:0);
+    for(let i=0;i<7;i++)set('rbRay'+i,step>=2?1:0);
+    for(let i=0;i<7;i++)set('rbChip'+i,step>=3?1:0);
+    set('rbLabelRed',step>=2?1:0);set('rbLabelViolet',step>=2?1:0);
+    const s=document.getElementById('rbStep');if(s)s.textContent='第 '+(step+1)+' / 4 步：'+names[step];
+    const b=document.getElementById('rbBtn');if(b){b.disabled=step>=3;b.innerHTML=step>=3?ic('check')+' 已完成':ic('arrow')+' 下一步'}
+    simFeedback(notes[step]);
+  };
+  window.rbNext=()=>{step=Math.min(step+1,3);paint();if(step>=3)simDone()};
+  window.rbReset=()=>{step=0;paint()};
+  paint();
+}
+function simPlant(st,ct){
+  st.className='sim-stage scene-plant';let day=0;
+  st.innerHTML=`<div class="plant" id="plant">${ic('seed')}</div><div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:#7a5c3a;font-weight:800;font-size:13px" id="dayTxt">${sico('seed',16)} 第 0 天 ， 一颗小种子</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="plantBtn" onclick="growPlant()">${ic('drop2')} 浇水（长一天）</button><button class="btn btn-ghost" onclick="resetPlant()">${ic('refresh')} 重新种</button>`;
+  const plantSvg=(d)=>{const h=Math.min(20+d*14,150);return`<svg viewBox="0 0 120 160" preserveAspectRatio="xMidYMax meet"><path d="M60 160 L60 ${160-h}" stroke="#5a9e4a" stroke-width="6" fill="none" stroke-linecap="round"/>${d>=2?`<path d="M60 ${110} Q30 ${95} 22 ${70} Q45 ${72} 60 ${100}" fill="#6cbf57"/>`:''}${d>=6?`<path d="M60 ${95} Q90 ${80} 98 ${55} Q75 ${58} 60 ${85}" fill="#79c963"/>`:''}${d>=8?`<circle cx="60" cy="${160-h-6}" r="9" fill="#f4a8c6"/><circle cx="60" cy="${160-h-6}" r="4" fill="#ffd35e"/>`:''}${d>=1?`<path d="M50 152 Q60 140 70 152" fill="#8ed68a"/>`:''}</svg>`};
+  window.growPlant=()=>{
+    day=Math.min(day+1,8);
+    const plant=document.getElementById('plant');if(!plant)return;
+    plant.style.height=Math.min(20+day*16,155)+'px';plant.innerHTML=plantSvg(day);
+    document.getElementById('dayTxt').innerHTML=day<2?`${sico('seed',15)} 第 ${day} 天 ， 种子吸饱了水`:day<4?`${sico('leaf',15)} 第 ${day} 天 ， 长出小根和嫩芽`:day<6?`${sico('leaf',15)} 第 ${day} 天 ， 小芽长高了，叶子还没展开`:`${sico('sun',15)} 第 ${day} 天 ， 叶子舒展开来。`;
+    const b=document.getElementById('plantBtn');if(b)b.innerHTML=day>=6?ic('sun')+' 浇水并晒太阳（长一天）':ic('drop2')+' 浇水（长一天）';
+    if(day>=8){simFeedback('坚持观察一周，小苗长成了。从第 6 天长出叶子开始，它需要阳光进行光合作用。');simDone()}
+    else if(day>=6)simFeedback(`第 ${day} 天，叶子舒展开了。现在可以给小苗晒晒太阳，它要靠阳光制造养分了。`);
+    else if(day>=2)simFeedback('长出小根和嫩芽了。发芽阶段只要有水、空气和适宜温度，暂时不用晒太阳。');
+    else simFeedback('种子吸饱水，开始萌发。发芽不需要阳光，保持湿润、放在温暖的地方。');
+  };
+  window.resetPlant=()=>{day=0;const plant=document.getElementById('plant');if(plant){plant.style.height='0';plant.innerHTML=ic('seed')}document.getElementById('dayTxt').innerHTML=`${sico('seed',16)} 第 0 天 ， 一颗小种子`;const b=document.getElementById('plantBtn');if(b)b.innerHTML=ic('drop2')+' 浇水（长一天）';simFeedback('重新种下一颗种子，先浇水、放在温暖处，别急着晒太阳。')};
+}
+function simMoon(st,ct){
+  st.className='sim-stage scene-moon';let phase=0;
+  const names=['新月','蛾眉月','上弦月','盈凸月','满月','亏凸月','下弦月','残月'];
+  const notes=[
+    '新月：月亮位于太阳和地球之间，被照亮的一面背对我们，几乎看不见。',
+    '蛾眉月：能看到一小弯亮边，像眉毛一样，出现在傍晚的西边天空。',
+    '上弦月：正好看到一半被照亮，出现在农历初七、初八，上半夜可见。',
+    '盈凸月：亮面超过一半，还在一天天「长胖」，接近满月。',
+    '满月：地球位于太阳和月亮之间，我们看到整个被照亮的月面，又大又圆，农历十五、十六。',
+    '亏凸月：亮面开始「变瘦」，但仍然超过一半。',
+    '下弦月：又看到一半被照亮，出现在农历二十二、二十三，下半夜可见。',
+    '残月：只剩一小弯亮边，出现在黎明前的东方天空，之后回到新月。'
+  ];
+  st.innerHTML=`<div class="moon-sun">${sico('sun',34)}<span>太阳光从左向右照来</span></div>
+    <div class="moon-orbit">
+      <div class="moon-earth">地球</div>
+      <div class="moon"><div class="shadow" id="moonShadow"></div></div>
+    </div>
+    <div class="moon-info"><b id="moonName">新月</b><span id="moonNote">${notes[0]}</span><small id="moonIdx">第 1 / 8 相</small></div>`;
+  ct.innerHTML=`<button class="btn btn-ghost" onclick="prevMoon()">${ic('back')} 上一个月相</button><button class="btn btn-primary" onclick="nextMoon()">${ic('arrow')} 下一个月相</button>`;
+  const paint=()=>{
+    const sh=document.getElementById('moonShadow');
+    const cover=Math.abs(phase-4)/4*100;
+    sh.style.width=cover+'%';
+    sh.style.left=phase<4?'0':'auto';sh.style.right=phase<4?'auto':'0';
+    document.getElementById('moonName').textContent=names[phase];
+    document.getElementById('moonNote').textContent=notes[phase];
+    document.getElementById('moonIdx').textContent='第 '+(phase+1)+' / 8 相';
+    const ball=document.querySelector('.moon');if(ball)ball.classList.toggle('new',phase===0);
+    simFeedback(notes[phase]);
+  };
+  window.nextMoon=()=>{phase=(phase+1)%8;paint();if(phase===4)simDone()};
+  window.prevMoon=()=>{phase=(phase+7)%8;paint()};
+}
+function simStatic(st,ct){
+  st.className='sim-stage scene-static';
+  const bitsHTML=Array.from({length:12},(_,i)=>`<div class="paper-bit" style="left:${14+(i%6)*13+Math.random()*4}%;top:${62+Math.floor(i/6)*13+Math.random()*6}%;transform:rotate(${Math.random()*90}deg)"></div>`).join('');
+  st.innerHTML=`<div class="rub-badge" id="rubBadge">已摩擦 0 下</div><div class="balloon" id="balloon"><svg viewBox="0 0 100 134" aria-label="气球"><defs>
+        <radialGradient id="blBody" cx="33%" cy="24%" r="82%">
+          <stop offset="0" stop-color="#FFC9D9"/><stop offset="42%" stop-color="#F4708C"/>
+          <stop offset="78%" stop-color="#D94663"/><stop offset="100%" stop-color="#B22F4B"/>
+        </radialGradient>
+        <radialGradient id="blSheen" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#FFFFFF" stop-opacity=".62"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path d="M50 5 C75 5 93 29 93 57 C93 85 76 105 58 109 C54 110 53 112 53 116 L47 116 C47 112 46 110 42 109 C24 105 7 85 7 57 C7 29 25 5 50 5 Z" fill="url(#blBody)" stroke="#A5304A" stroke-width="1.4" stroke-opacity=".38"/>
+      <path d="M50 114 l-5.5 6.5 l5.5 5 l5.5 -5 z" fill="#C93F5C" stroke="#A5304A" stroke-width="1" stroke-opacity=".35"/>
+      <ellipse cx="30" cy="33" rx="10" ry="18.5" fill="url(#blSheen)" transform="rotate(-22 30 33)"/>
+      <ellipse cx="24" cy="58" rx="3.6" ry="8" fill="#FFFFFF" opacity=".22" transform="rotate(-16 24 58)"/>
+      <ellipse cx="72" cy="88" rx="6" ry="9" fill="#FFE6EE" opacity=".16" transform="rotate(-24 72 88)"/>
+      <path d="M8 60 C9 86 26 104 44 108" fill="none" stroke="#FFFFFF" stroke-opacity=".2" stroke-width="3.4"/>
+    </svg></div><div id="bits">${bitsHTML}</div><div class="static-caption">${sico('balloon',20)} 摩擦次数越多，静电越强，吸起的纸屑越多</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" onclick="rubBalloon()">${ic('sparkle')} 在头发上摩擦 10 下</button><button class="btn btn-ghost" onclick="pickBits()">${ic('magnet')} 靠近纸屑</button><button class="btn btn-ghost" onclick="resetStatic()">${ic('refresh')} 重新开始</button>`;
+  let rub=0;
+  window.rubBalloon=()=>{
+    rub+=10;
+    document.getElementById('rubBadge').textContent='已摩擦 '+rub+' 下';
+    const b=document.getElementById('balloon');
+    b.classList.add('rub');
+    setTimeout(()=>b.classList.remove('rub'),1200);
+    simFeedback(rub<30?'气球刚带上一些静电，摩擦次数还不多，再摩擦几次。':'静电已经很强。快点「靠近纸屑」看看能吸起多少。');
+  };
+  window.pickBits=()=>{
+    if(rub===0){simFeedback('先在头发上摩擦气球，让它带上静电。');return}
+    const stage=document.getElementById('simStage');
+    const balloon=document.getElementById('balloon');
+    if(!stage||!balloon)return;
+    const sb=stage.getBoundingClientRect(), bb=balloon.getBoundingClientRect();
+    const cx=bb.left+bb.width/2-sb.left;
+    const cy=bb.top+bb.height*0.54-sb.top;   // 气球体中心偏下，纸屑贴在这里
+    const bits=[...document.querySelectorAll('.paper-bit')];
+    // 摩擦次数决定吸起的纸屑数量：静电越强，吸力越大
+    const pickN=rub<20?4:(rub<40?8:12);
+    bits.forEach((b,i)=>{
+      if(i>=pickN)return;   // 没被吸起的纸屑留在原地
+      // 沿气球下半圈球面吸附：从右侧绕到底部再到左侧，看上去是贴在球面上
+      const t=Math.PI*(0.10+0.80*(i/Math.max(pickN-1,1)))+Math.random()*.06;
+      const rx=bb.width*0.30,ry=bb.height*0.25;
+      const x=cx+Math.cos(t)*rx+(Math.random()*5-2.5)-4.5;
+      const y=cy+Math.sin(t)*ry+(Math.random()*4-2)-4.5;
+      b.style.transition='left .7s cubic-bezier(.3,1.3,.5,1),top .7s cubic-bezier(.3,1.3,.5,1)';
+      b.style.left=x+'px';
+      b.style.top=y+'px';
+      b.style.transform='rotate('+(i*37%90)+'deg) scale(.9)';
+    });
+    const msgs=rub<20
+      ?'只吸起了几片纸屑。摩擦次数少，静电还比较弱，回去再摩擦几次。'
+      :rub<40
+      ?'吸起了大半纸屑。摩擦次数越多，静电越强，吸力越大。再多摩擦几次。'
+      :'全部纸屑都被吸起来了。摩擦次数越多，静电越强，吸力也就越大。';
+    simFeedback(msgs);
+    if(rub>=40)simDone();
+  };
+  window.resetStatic=()=>{
+    rub=0;
+    document.getElementById('rubBadge').textContent='已摩擦 0 下';
+    const bits=document.getElementById('bits');
+    if(bits)bits.innerHTML=Array.from({length:12},(_,i)=>`<div class="paper-bit" style="left:${14+(i%6)*13+Math.random()*4}%;top:${62+Math.floor(i/6)*13+Math.random()*6}%;transform:rotate(${Math.random()*90}deg)"></div>`).join('');
+    simFeedback('纸屑回到桌面，气球上的电荷也消失了。');
+  };
+}
+function simSound(st,ct){
+  st.className='sim-stage scene-sound';let step=0,timers=[];
+  st.innerHTML=`<div class="snd-scene">
+      <div class="snd-fork" id="sndFork"><svg viewBox="0 0 90 130" width="90" height="130"><path d="M22 18 L22 86 Q22 104 45 104 Q68 104 68 86 L68 18" fill="none" stroke="#B8C4D4" stroke-width="11" stroke-linecap="round"/><path d="M45 104 L45 122" stroke="#8A97A8" stroke-width="11" stroke-linecap="round"/></svg><span class="snd-fork-label">音叉</span></div>
+      <div class="snd-beaker" id="sndBeaker"><div class="snd-water"></div><div class="snd-splash" id="sndSplash"></div><span class="snd-beaker-label">烧杯里的水</span></div>
+      <div class="snd-paper-rig"><div class="snd-string"></div><div class="snd-paper" id="sndPaper"></div><span class="snd-paper-label">悬挂的小纸片</span></div>
+    </div>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="sndBtn" onclick="sndNext()">${ic('sound')} 敲击音叉（听声音）</button><button class="btn btn-ghost" onclick="sndStop()">${ic('close')} 按住音叉（让振动停下）</button><button class="btn btn-ghost" onclick="sndReset()">${ic('refresh')} 重新开始</button>`;
+  window.__cleanupSim=()=>{timers.forEach(clearTimeout);timers=[]};
+  const splash=()=>{
+    const host=document.getElementById('sndSplash');if(!host)return;
+    for(let i=0;i<14;i++){const d=document.createElement('span');d.className='snd-drop';
+      const ang=Math.PI*(0.15+Math.random()*0.7), sp=18+Math.random()*26;
+      d.style.setProperty('--dx',(Math.cos(ang)*sp).toFixed(1)+'px');
+      d.style.setProperty('--dy',(-Math.abs(Math.sin(ang))*sp).toFixed(1)+'px');
+      d.style.left=(28+Math.random()*44)+'%';host.appendChild(d);
+      timers.push(setTimeout(()=>d.remove(),1100))}
+    const w=document.getElementById('sndBeaker');w.classList.add('shake');
+    timers.push(setTimeout(()=>w&&w.classList.remove('shake'),700));
+  };
+  const swing=()=>{const p=document.getElementById('sndPaper');if(p){p.classList.add('swing');timers.push(setTimeout(()=>p.classList.remove('swing'),1200))}};
+  window.sndNext=()=>{
+    if(step>=3){simFeedback('实验已经完成：发声的音叉在振动，碰到水面溅起水花，靠近纸片会把纸片推开。点「重新开始」再看一次。');return}
+    step++;
+    const f=document.getElementById('sndFork');f.classList.add('ringing');
+    timers.push(setTimeout(()=>f&&f.classList.remove('ringing'),1300));
+    const btn=document.getElementById('sndBtn');
+    if(step===1){if(btn)btn.innerHTML=ic('droplet')+' 把音叉接触水面';simFeedback('第 1 步：敲击音叉，听到声音。音叉在快速来回振动，声音就是由振动产生的。')}
+    if(step===2){splash();if(btn)btn.innerHTML=ic('sparkle')+' 把音叉靠近悬挂纸片';simFeedback('第 2 步：把正在发声的音叉接触水面，溅起水花。有水花，说明音叉还在振动。')}
+    if(step===3){swing();if(btn){btn.innerHTML=ic('check')+' 观察完成';btn.disabled=true}simFeedback('第 3、4 步：振动的音叉碰到纸片，把纸片弹开。发声的物体都在振动。用手按住音叉，振动停下，声音也消失。');simDone()}
+  };
+  window.sndStop=()=>{
+    const f=document.getElementById('sndFork');if(f)f.classList.remove('ringing');
+    const p=document.getElementById('sndPaper');if(p)p.classList.remove('swing');
+    simFeedback('用手按住音叉，振动停下来了，声音也跟着消失。这说明声音是由振动产生的；真空里没有东西传振动，声音也传不出去。');
+  };
+  window.sndReset=()=>{
+    timers.forEach(clearTimeout);timers=[];
+    step=0;
+    const b=document.getElementById('sndBtn');if(b){b.innerHTML=ic('sound')+' 敲击音叉（听声音）';b.disabled=false}
+    const sp=document.getElementById('sndSplash');if(sp)sp.innerHTML='';
+    const p=document.getElementById('sndPaper');if(p)p.classList.remove('swing');
+    simFeedback('音叉静止，水面平静，纸片也不动了。');
+  };
+}
+function simBridge(st,ct){
+  st.className='sim-stage scene-bridge';
+  const book=(x,c)=>`<g class="br-book"><rect x="${x}" y="188" width="112" height="62" rx="4" fill="${c}" stroke="#5B7187" stroke-width="2.5"/><path d="M${x+8} 202 H${x+104} M${x+8} 214 H${x+104} M${x+8} 226 H${x+104}" stroke="#fff" stroke-width="3" opacity=".7"/><text x="${x+56}" y="270" text-anchor="middle" fill="#4A6078" font-size="12" font-weight="800">书本（桥墩）</text></g>`;
+  st.innerHTML=`<svg class="rb-svg" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet">
+    <path d="M20 276 H620" stroke="#B9CDDC" stroke-width="3"/>
+    ${book(74,'#7FA8D6')}${book(454,'#E9A0A0')}
+    <path id="brPaper" d="" stroke="#E8C48D" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path id="brPaperEdge" d="" stroke="#B98B54" stroke-width="2" fill="none" opacity=".8"/>
+    <g id="brCoins"></g>
+    <text x="320" y="296" text-anchor="middle" fill="#3E5870" font-size="13" font-weight="900" id="brCaption">第 1 步：一张平纸架在两本书之间</text>
+  </svg>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="brAdd" onclick="brAdd()">${ic('plus')} 加一枚硬币</button><button class="btn btn-ghost" id="brFold" onclick="brFold()">${ic('refresh')} 折成波浪形</button><button class="btn btn-ghost" onclick="brReset()">${ic('refresh')} 重新开始</button>`;
+  let folded=false,n=0,collapsed=false,collapsing=false,raf=0,sagNow=0;
+  const BASE=184, TABLE=268;
+  const sagTarget=()=>folded?Math.min(17,n*1.3):Math.min(26,n*5.6);
+  /* 波浪形也要整体往下弯，不只是折痕在动 */
+  const paperPath=(sag)=>{
+    if(folded){
+      let d=`M100 ${BASE}`;
+      for(let i=1;i<=22;i++){
+        const t=i/22,x=100+i*20,drop=sag*4*t*(1-t);
+        d+=` L${x} ${(i%2?BASE-14:BASE)+drop}`;
+      }
+      return d;
+    }
+    return `M100 ${BASE} Q320 ${BASE+sag*2} 540 ${BASE}`;
+  };
+  const coin=(x,y,label)=>`<ellipse cx="${x}" cy="${y}" rx="19" ry="7" fill="#F2C94C" stroke="#B98B1F" stroke-width="2"/><ellipse cx="${x}" cy="${y-2}" rx="19" ry="7" fill="#FFDE73" stroke="#C99B26" stroke-width="1.5"/><text x="${x}" y="${y+2}" text-anchor="middle" fill="#8A6412" font-size="10" font-weight="900">${label}</text>`;
+  const setPaper=(d)=>{
+    const p=document.getElementById('brPaper'),e=document.getElementById('brPaperEdge');
+    if(p)p.setAttribute('d',d);
+    if(e)e.setAttribute('d',d);
+  };
+  const paint=()=>{
+    if(collapsing||collapsed)return;
+    setPaper(paperPath(sagNow));
+    const coins=document.getElementById('brCoins');
+    if(coins){
+      let html='';
+      for(let i=0;i<n;i++){
+        const col=i%3,row=Math.floor(i/3);
+        html+=coin(320+(col-1)*24,BASE-8-row*8+sagNow*.6,i+1);
+      }
+      coins.innerHTML=html;
+    }
+    const cap=document.getElementById('brCaption');
+    if(cap)cap.textContent=folded?`第 2—3 步：波浪形纸桥，已放 ${n} 枚硬币`:`第 1、3 步：平铺纸桥，已放 ${n} 枚硬币`;
+    const fb=document.getElementById('brFold');
+    if(fb)fb.innerHTML=folded?ic('refresh')+' 换回平铺纸':ic('refresh')+' 折成波浪形';
+  };
+  const settleSag=()=>{
+    cancelAnimationFrame(raf);
+    const from=sagNow,to=sagTarget(),t0=performance.now(),DUR=260;
+    const step=(now)=>{
+      const k=Math.min(1,(now-t0)/DUR);
+      sagNow=from+(to-from)*(1-Math.pow(1-k,3));
+      paint();
+      if(k<1)raf=requestAnimationFrame(step);
+    };
+    raf=requestAnimationFrame(step);
+  };
+  const shakeBooks=()=>{
+    st.querySelectorAll('.br-book').forEach(b=>{
+      b.classList.remove('shake');void b.getBoundingClientRect();b.classList.add('shake');
+    });
+  };
+  /* 塌陷：先加速下弯，再从书边滑脱、摊到桌面；硬币错开落下并弹一下 */
+  function drop(){
+    if(collapsing||collapsed)return;
+    collapsing=true;
+    const btn=document.getElementById('brAdd'),fb=document.getElementById('brFold');
+    if(btn)btn.disabled=true;
+    if(fb)fb.disabled=true;
+    shakeBooks();
+    const starts=[];
+    for(let i=0;i<n;i++){
+      const col=i%3,row=Math.floor(i/3);
+      starts.push({
+        x:320+(col-1)*24,
+        y:BASE-8-row*8+sagNow*.6,
+        vx:(i%2?1:-1)*(16+((i*37)%38)),
+        delay:i*.035
+      });
+    }
+    const t0=performance.now();
+    let lastD='';
+    const g=620;
+    function frame(now){
+      const t=(now-t0)/1000;
+      let d;
+      if(t<.3){
+        /* 下弯到中点刚够到桌面就停，别冲过头 */
+        const k=t/.3,e=k*k,target=TABLE-BASE;
+        d=paperPath(sagNow+(target-sagNow)*e);
+      }else{
+        /* 两端从书边滑脱，整张纸落到桌面；控制点保证和上一阶段接得上 */
+        const k=Math.min(1,(t-.3)/.55),e=1-Math.pow(1-k,3);
+        const inx=42*e,ey=BASE+(TABLE-BASE)*e,mid=TABLE+6*e;
+        d=`M${100+inx} ${ey} Q320 ${2*mid-ey} ${540-inx} ${ey}`;
+        /* 快落地时换成起皱的折线，像一张摊开的纸 */
+        if(e>.86){
+          const w=(e-.86)/.14;
+          d=`M${100+inx} ${ey} L${188+inx} ${ey+5*w} L${252+inx*.6} ${ey-2*w} L${320} ${mid} L${388-inx*.6} ${ey-3*w} L${452-inx} ${ey+4*w} L${540-inx} ${ey}`;
+        }
+      }
+      if(d!==lastD){setPaper(d);lastD=d}
+      const coins=document.getElementById('brCoins');
+      if(coins){
+        let html='';
+        starts.forEach((c,i)=>{
+          const ct=Math.max(0,t-c.delay);
+          const landT=Math.sqrt(Math.max(0,2*(TABLE-c.y)/g));
+          let x=c.x+c.vx*Math.min(ct,landT),y=c.y+.5*g*ct*ct;
+          if(y>TABLE){
+            y=TABLE;
+            const after=ct-landT;
+            if(after>0&&after<.6)y=TABLE-10*Math.abs(Math.sin(after*13))*Math.exp(-after*5);
+          }
+          html+=coin(x,y,i+1);
+        });
+        coins.innerHTML=html;
+      }
+      if(t<1.3){raf=requestAnimationFrame(frame);return}
+      cancelAnimationFrame(raf);
+      collapsing=false;collapsed=true;
+      const cap=document.getElementById('brCaption');
+      if(cap)cap.textContent='纸桥塌了，硬币散落在桌面上';
+      if(btn)btn.disabled=false;
+      if(fb)fb.disabled=false;
+      simFeedback('纸桥塌了。平铺的纸很快弯下去，波浪形能把重量分散开，承受更多。硬币数只是示意，真实承重要看纸怎么折、怎么摆。');
+      if(folded)simDone();
+    }
+    raf=requestAnimationFrame(frame);
+  }
+  window.brAdd=()=>{
+    if(collapsed||collapsing){simFeedback('纸桥塌了，点「重新开始」再试一次。');return}
+    n++;
+    const max=folded?14:5;
+    if(n>max){drop();return}
+    settleSag();
+    simFeedback(`第 3 步：慢慢加硬币，现在 ${n} 枚。${folded?'波浪形把重量分散到每个折痕上，比平纸结实得多。':'平纸已经在中间弯下去了，再加点看看。'}`);
+  };
+  window.brFold=()=>{
+    if(collapsing)return;
+    cancelAnimationFrame(raf);
+    folded=!folded;n=0;collapsed=false;sagNow=0;
+    paint();
+    simFeedback(folded?'第 2 步：把纸折成波浪形再架桥。折痕像许多小柱子，把重量分散开，承重能力大大提高。':'换回平铺的纸。同样多的纸，只因为形状不同，承重能力就差很多。');
+  };
+  window.brReset=()=>{
+    if(collapsing){cancelAnimationFrame(raf);collapsing=false}
+    const btn=document.getElementById('brAdd'),fb=document.getElementById('brFold');
+    if(btn)btn.disabled=false;
+    if(fb)fb.disabled=false;
+    folded=false;n=0;collapsed=false;sagNow=0;
+    paint();
+    simFeedback('第 1 步：把一张纸平放在两本书之间，准备放硬币。');
+  };
+  paint();
+}
+function simEco(st,ct){
+  st.className='sim-stage scene-eco';let running=false,timers=[];
+  st.innerHTML=`<div class="eco-light" id="ecoLight">${sico('sun',26)} 阳光</div>
+    <div class="eco-jar">
+      <div class="eco-water"></div>
+      <div class="eco-plant eco-plant-a"><i></i><i></i><i></i></div>
+      <div class="eco-plant eco-plant-b"><i></i><i></i></div>
+      <div class="eco-fish" id="ecoFish"><svg viewBox="0 0 40 26" width="40" height="26"><path d="M4 13 Q14 2 28 7 L38 3 L34 13 L38 23 L28 19 Q14 24 4 13 Z" fill="#F08A5D" stroke="#C96B42" stroke-width="1.5"/><circle cx="12" cy="11" r="1.8" fill="#333"/></svg></div>
+      <div class="eco-snail">${sico('snail',22)}</div>
+      <div class="eco-bubbles" id="ecoBubbles"></div>
+      <div class="eco-sand"></div>
+    </div>
+    <div class="eco-cycle" id="ecoCycle"><span class="eco-o2">O₂ 氧气</span><span class="eco-arrow">←→</span><span class="eco-co2">CO₂ 二氧化碳</span></div>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="ecoBtn" onclick="ecoStart()">${ic('sun')} 放在有光的地方</button><button class="btn btn-ghost" onclick="ecoStop()">${ic('refresh')} 回到黑暗处</button><button class="btn btn-ghost" onclick="ecoCrowd()">${ic('plus')} 多放几条鱼（试试看）</button>`;
+  window.__cleanupSim=()=>{running=false;timers.forEach(clearTimeout);timers=[]};
+  const bubble=()=>{
+    if(!running)return;
+    const host=document.getElementById('ecoBubbles');if(!host)return;
+    const d=document.createElement('span');d.className='eco-bubble';
+    d.style.left=(24+Math.random()*52)+'%';d.style.animationDuration=(2.1+Math.random()*1.4)+'s';
+    host.appendChild(d);timers.push(setTimeout(()=>d.remove(),3600));
+    timers.push(setTimeout(bubble,420));
+  };
+  window.ecoStart=()=>{
+    if(running){simFeedback('生态瓶在阳光下运转起来：水草光合作用放出氧气，小鱼呼吸消耗氧气、排出二氧化碳。');return}
+    running=true;
+    document.getElementById('ecoLight').classList.add('on');
+    document.querySelectorAll('.eco-fish').forEach(f=>{f.classList.add('swim');f.classList.remove('paused')});
+    document.getElementById('ecoCycle').classList.add('on');
+    const btn=document.getElementById('ecoBtn');if(btn)btn.disabled=true;
+    bubble();
+    simFeedback('阳光照射下水草进行光合作用，冒出氧气泡（O₂）；小鱼呼吸氧气、排出二氧化碳（CO₂），二氧化碳又被水草利用。生物和环境互相依存，形成循环。');
+    simDone();
+  };
+  window.ecoCrowd=()=>{
+    const jar=document.querySelector('.eco-jar');if(!jar)return;
+    if(jar.querySelectorAll('.eco-fish').length>=4){simFeedback('鱼放得太多了。动物呼吸消耗的氧气超过水草产生的氧气，瓶里容易缺氧。生态瓶要生物少、留一点空气，才能长久平衡。');return}
+    const n=jar.querySelectorAll('.eco-fish').length;
+    const fish=document.createElement('div');fish.className='eco-fish'+(running?' swim':'');
+    fish.style.top=(26+n*18)+'%';
+    fish.style.left=(30+n*12)+'%';
+    fish.style.setProperty('--fd',(4.4+n*.7)+'s');
+    fish.style.setProperty('--fdelay',(-n*1.3)+'s');
+    fish.innerHTML=`<svg viewBox="0 0 40 26" width="34" height="22"><path d="M4 13 Q14 2 28 7 L38 3 L34 13 L38 23 L28 19 Q14 24 4 13 Z" fill="#F0A45D" stroke="#C96B42" stroke-width="1.5"/><circle cx="12" cy="11" r="1.8" fill="#333"/></svg>`;
+    jar.appendChild(fish);
+    simFeedback('又放了一条鱼。动物越多，消耗的氧气越多；水草产生的氧气跟不上，鱼就会缺氧。瓶里要留少量空气，生物也要少而平衡。');
+  };
+  window.ecoStop=()=>{
+    running=false;timers.forEach(clearTimeout);timers=[];
+    const l=document.getElementById('ecoLight');if(l)l.classList.remove('on');
+    document.querySelectorAll('.eco-fish').forEach(f=>{if(f.classList.contains('swim'))f.classList.add('paused')});
+    const c=document.getElementById('ecoCycle');if(c)c.classList.remove('on');
+    const b=document.getElementById('ecoBubbles');if(b)b.innerHTML='';
+    const btn=document.getElementById('ecoBtn');if(btn)btn.disabled=false;
+    simFeedback('没有光，水草的光合作用变弱，氧气泡慢慢减少。生态瓶要放在有光但不被暴晒的地方。');
+  };
+}
+function simAir(st,ct){
+  st.className='sim-stage scene-air';
+  st.innerHTML=`<div class="air-basin"></div><div class="air-cup" id="airCup"><div class="air-balloon"></div><div class="paper-ball"></div></div><div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);color:#2f6f9c;font-weight:800;font-size:14px">${sico('balloon',22)} 杯底塞紧纸团，杯口朝下压入水中</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" onclick="pressCup()">${ic('droplet')} 竖直压入水中</button><button class="btn btn-ghost" onclick="tiltCup()">${ic('refresh')} 在水中倾斜</button><button class="btn btn-ghost" onclick="resetAir()">${ic('back')} 重新开始</button>`;
+  window.pressCup=()=>{const c=document.getElementById('airCup');c.classList.remove('tilted');c.classList.add('pressed');simFeedback('杯子竖直压入水中，杯里的空气出不去，把水挡在杯外，纸团没有湿。')};
+  window.tiltCup=()=>{const c=document.getElementById('airCup');if(!c.classList.contains('pressed')){simFeedback('先把杯子竖直压入水中，再试试倾斜。');return}c.classList.add('tilted');for(let i=0;i<7;i++){const b=document.createElement('div');b.className='air-bubble';b.style.left=(36+Math.random()*28)+'%';b.style.animationDelay=(i*.12)+'s';st.appendChild(b);setTimeout(()=>b.remove(),2200)}simFeedback('杯子一倾斜，空气变成气泡跑出去，水就钻了进来，纸团会湿。');simDone()};
+  window.resetAir=()=>{const c=document.getElementById('airCup');c.classList.remove('pressed','tilted');st.querySelectorAll('.air-bubble').forEach(b=>b.remove());simFeedback('杯子回到水面上，可以重新试一次。')};
+}
+/* ---- 磁铁找朋友：吸铁 / 不吸木塑玻璃 + 隔纸实验 ---- */
+function simMagnet(st,ct){
+  st.className='sim-stage scene-magnet';
+  st.innerHTML=`<div style="position:absolute;top:12px;left:50%;transform:translateX(-50%);color:#31485f;font-weight:800;font-size:14px">${sico('magnet',22)} 磁铁靠近，谁会被吸住？</div><div class="magnet-hand" id="magHand">${sico('magnet',40)}</div><div id="magItems"></div><div class="mag-paper" id="magPaper">一张白纸</div>`;
+  const items=[
+    {n:'铁钉',c:'yes',l:10},
+    {n:'回形针',c:'yes',l:24},
+    {n:'铜片',c:'no',l:38},
+    {n:'铝片',c:'no',l:51},
+    {n:'玻璃球',c:'no',l:64},
+    {n:'木片',c:'no',l:77},
+    {n:'塑料尺',c:'no',l:90}
+  ];
+  const box=document.getElementById('magItems');
+  items.forEach(it=>{
+    const d=document.createElement('div');d.className='mag-item';
+    d.style.left=it.l+'%';d.dataset.home=it.l+'%';d.dataset.name=it.n;
+    const shape=it.c==='yes'?`<span class="mag-shape">${sico('coin',30)}</span>`
+      :it.n==='玻璃球'?'<span class="ball-ico"></span>'
+      :`<span class="mag-shape">${sico('block',30)}</span>`;
+    d.innerHTML=shape+`<span class="mag-label">${it.n}</span>`;
+    box.appendChild(d);
+  });
+  ct.innerHTML=`<button class="btn btn-primary" onclick="magTest()">${ic('magnet')} 让磁铁靠近</button><button class="btn btn-ghost" onclick="magPaperTest()">${ic('page')} 隔一张纸再吸回形针</button><button class="btn btn-ghost" onclick="magReset()">${ic('refresh')} 重新开始</button>`;
+  window.magTest=()=>{
+    document.getElementById('magHand').classList.add('near');
+    document.querySelectorAll('.mag-item').forEach((el,i)=>{
+      if(items[i]&&items[i].c==='yes'){
+        setTimeout(()=>{
+          const targetLeft=(items[i].n==='铁钉'?43:57)+'%';
+          el.style.left=targetLeft;
+          el.classList.add('attracted');
+        },350+i*350);
+      }
+    });
+    simFeedback('铁钉和回形针被吸了过来；铜片、铝片、玻璃球、木片、塑料尺都没有动。磁铁主要吸铁一类的材料，不是所有金属都能被吸住。');
+  };
+  window.magPaperTest=()=>{
+    document.getElementById('magPaper').classList.add('show');
+    document.getElementById('magHand').classList.add('near');
+    const clip=document.querySelector('.mag-item[data-name="回形针"]');
+    setTimeout(()=>{
+      if(!clip)return;
+      clip.style.left='57%';
+      clip.classList.add('attracted');
+    },500);
+    simFeedback('隔着一张纸，回形针还是被吸住了。磁力能穿过纸、玻璃等物体，所以冰箱贴隔着门也能吸住。');
+    simDone();
+  };
+  window.magReset=()=>{
+    document.getElementById('magHand').classList.remove('near');
+    document.getElementById('magPaper').classList.remove('show');
+    document.querySelectorAll('.mag-item').forEach(el=>{el.classList.remove('attracted');el.style.left=el.dataset.home});
+    simFeedback('把磁铁拿开，可以再试一次。');
+  };
+}
+/* ---- 水的沸腾：温度上升到100℃后保持不变 ---- */
+function simBoil(st,ct){
+  st.className='sim-stage scene-boil';
+  st.innerHTML=`<svg class="rb-svg" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet">
+    <rect x="16" y="14" width="196" height="90" rx="10" fill="#fff" stroke="#E0A97A" stroke-width="2"/>
+    <text x="30" y="36" fill="#8A6245" font-size="12" font-weight="800">水温</text>
+    <text id="boilTemp" x="30" y="74" fill="#D7543C" font-size="36" font-weight="900" font-family="Arial">20</text>
+    <text id="boilUnit" x="100" y="74" fill="#D7543C" font-size="17" font-weight="800">℃</text>
+    <text id="boilStatus" x="30" y="96" fill="#7A624E" font-size="11" font-weight="800">第1步：半杯水+温度计</text>
+    <path d="M232 250 L266 172 M408 250 L374 172 M254 172 H386" stroke="#7C8794" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <rect x="292" y="214" width="56" height="36" rx="8" fill="#F4D9A0" stroke="#9C7847" stroke-width="2.5"/>
+    <path d="M306 214 Q320 206 334 214" stroke="#9C7847" stroke-width="3" fill="none"/>
+    <rect x="316" y="204" width="8" height="11" rx="2" fill="#5B4636"/>
+    <path id="boilFlame" d="M320 206 Q306 190 320 172 Q334 190 320 206 Z" fill="#F5A623" stroke="#E2712B" stroke-width="2" opacity="0"/>
+    <path id="boilFlame2" d="M320 202 Q312 192 320 182 Q328 192 320 202 Z" fill="#FFE07A" opacity="0"/>
+    <rect x="382" y="222" width="26" height="10" rx="3" fill="#B08A55" opacity=".9"/>
+    <rect x="270" y="84" width="100" height="96" rx="7" fill="#FFFFFF" opacity=".55" stroke="#6F879B" stroke-width="3"/>
+    <path d="M276 148 H364 V176 Q364 184 356 184 H284 Q276 184 276 176 Z" fill="#8CC8EA" opacity=".85"/>
+    <path d="M282 94 V170 M288 94 V170" stroke="#fff" stroke-width="2" opacity=".35"/>
+    <g stroke="#6F879B" stroke-width="2"><path d="M278 112 H288 M278 126 H288 M278 140 H288 M278 154 H288"/></g>
+    <g id="boilBubbles"></g>
+    <g id="boilSteam" opacity="0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round">
+      <path d="M292 78 Q284 64 294 52 Q304 40 294 28"/><path d="M320 76 Q312 62 322 50 Q332 38 322 26"/><path d="M348 78 Q340 64 350 52 Q360 40 350 28"/>
+    </g>
+    <rect x="350" y="58" width="9" height="100" rx="4.5" fill="#fff" stroke="#7C8794" stroke-width="2"/>
+    <circle cx="354.5" cy="160" r="7" fill="#D7543C" stroke="#7C8794" stroke-width="1.5"/>
+    <rect id="boilMercury" x="353" y="100" width="3" height="60" fill="#D7543C"/>
+    <g transform="translate(430 46)">
+      <rect x="0" y="0" width="190" height="170" rx="9" fill="#fff" stroke="#E0C8AC" stroke-width="2"/>
+      <text x="12" y="20" fill="#7A624E" font-size="12" font-weight="900">温度—时间曲线</text>
+      <path d="M36 28 V152 H182" stroke="#B9AC9C" stroke-width="2" fill="none"/>
+      <text x="6" y="34" fill="#9A8877" font-size="10">100</text><text x="12" y="94" fill="#9A8877" font-size="10">60</text><text x="12" y="154" fill="#9A8877" font-size="10">20</text>
+      <text x="150" y="166" fill="#9A8877" font-size="10">时间（分）</text>
+      <polyline id="boilCurve" points="" fill="none" stroke="#D7543C" stroke-width="3" stroke-linejoin="round"/>
+      <text id="boilCurveNote" x="42" y="46" fill="#A59A8E" font-size="10" font-weight="800">记录中…</text>
+    </g>
+  </svg>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="boilMain" onclick="boilMain()">${ic('flame')} 点燃酒精灯加热</button><button class="btn btn-ghost" onclick="boilStop()">${ic('refresh')} 停止加热</button><button class="btn btn-ghost" onclick="boilReset()">${ic('refresh')} 重新开始</button>`;
+  let step=0,temp=20,minute=0,boilMinutes=0,timer=null,bub=null,cool=null;
+  const points=[[0,20]];
+  const el=id=>document.getElementById(id);
+  const clearAll=()=>{clearInterval(timer);clearInterval(bub);clearInterval(cool);timer=null;bub=null;cool=null;const b=el('boilBubbles');if(b)b.innerHTML=''};
+  window.__cleanupSim=()=>clearAll();
+  const draw=()=>{
+    const t=el('boilTemp');if(t)t.textContent=Math.round(temp);
+    const u=el('boilUnit');if(u)u.setAttribute('x',temp>=100?'118':'100');
+    const s=el('boilStatus');if(s)s.textContent=['第1步：半杯水+温度计','第2步：加热，每分钟记录','第3步：沸腾了，继续记录','第4步：画出温度曲线'][step];
+    const flame=el('boilFlame'),flame2=el('boilFlame2');if(flame)flame.setAttribute('opacity',(step===1||step===2)?1:0);if(flame2)flame2.setAttribute('opacity',(step===1||step===2)?1:0);
+    const steam=el('boilSteam');if(steam)steam.setAttribute('opacity',step>=2?0.85:0);
+    const m=el('boilMercury');if(m){const h=Math.max(4,(temp-20)/80*56+4);m.setAttribute('y',(158-h).toFixed(1));m.setAttribute('height',h.toFixed(1))}
+    const curve=el('boilCurve');if(curve)curve.setAttribute('points',points.map(([mi,te])=>`${36+mi*4.5},${152-(te-20)*1.24}`).join(' '));
+    const note=el('boilCurveNote');if(note)note.textContent=step>=3?'水沸腾后温度不再上升':'';
+    const btn=el('boilMain');if(btn){btn.disabled=step>=3;btn.innerHTML=step===0?ic('flame')+' 点燃酒精灯加热':step===3?ic('check')+' 已完成':ic('flame')+' 继续加热中…'}
+  };
+  const makeBubble=()=>{
+    const host=el('boilBubbles');if(!host||step<2){return}
+    // 完成态也保留少量气泡，符合沸腾时持续汽化的常识
+    const count=3+Math.floor(Math.random()*3);
+    for(let k=0;k<count;k++){
+    const x=284+Math.random()*70,r=2+Math.random()*3;
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    c.setAttribute('cx',x.toFixed(1));c.setAttribute('cy','180');c.setAttribute('r',r.toFixed(1));
+    c.setAttribute('fill','#fff');c.setAttribute('stroke','#8FC4E6');c.setAttribute('stroke-width','1');c.setAttribute('opacity','.85');
+    c.innerHTML=`<animate attributeName="cy" from="180" to="130" dur="1s" fill="freeze"/><animate attributeName="r" values="${r.toFixed(1)};${(r+2).toFixed(1)}" dur="1s" fill="freeze"/><animate attributeName="opacity" values=".85;.85;0" dur="1s" fill="freeze"/>`;
+    host.appendChild(c);setTimeout(()=>c.remove(),1100);
+    }
+  };
+  const tick=()=>{
+    minute++;
+    if(temp<100)temp=Math.min(100,temp+4);
+    else boilMinutes++;
+    points.push([minute,temp]);
+    if(temp>=100&&step===1){step=2;simFeedback('第 3 步：水冒出大量气泡、翻滚起来，这就是沸腾。气泡从杯底产生，上升时变大，到水面破裂。继续记录 3 分钟，温度会一直停在 100℃。')}
+    if(boilMinutes>=3){step=3;clearInterval(timer);timer=null;draw();simFeedback('第 4 步：把记录画成曲线。水加热时温度一路上升，到 100℃ 沸腾后保持不变。注意：酒精灯由老师操作，熄灭要用灯帽，不能用嘴吹。');simDone();return}
+    draw();
+  };
+  window.boilMain=()=>{
+    if(step>=3)return;
+    if(step===0){step=1;timer=setInterval(tick,260);bub=setInterval(makeBubble,260);draw();simFeedback('第 2 步：在老师指导下点燃酒精灯加热，每分钟记录一次温度。注意安全：酒精灯由老师操作，不能用嘴吹灭。');return}
+    if(timer){clearInterval(timer);timer=null;draw();simFeedback('暂时停止加热。点「重新开始」可以从头再做一次。')}
+  };
+  window.boilStop=()=>{
+    clearAll();step=0;const t0=el('boilTemp');if(t0)t0.textContent=temp;
+    simFeedback('停止加热，水慢慢冷却。沸腾时水还在吸热，但温度保持在沸点不变。');draw();
+  };
+  window.boilReset=()=>{
+    clearAll();step=0;temp=20;minute=0;boilMinutes=0;points.length=0;points.push([0,20]);draw();
+    simFeedback('第 1 步：在烧杯里倒入半杯水，插入温度计（玻璃泡浸在水里，不要碰到杯底）。');
+  };
+  draw();
+}
+/* ---- 溶解快慢：搅拌让糖更快化开 ---- */
+function simDissolve(st,ct){
+  st.className='sim-stage scene-dissolve';
+  // 双杯对照：左杯（对照组）vs 右杯（实验组），一次只改变一个条件
+  st.innerHTML=`<div style="position:absolute;top:12px;left:50%;transform:translateX(-50%);color:#3a5a72;font-weight:800;font-size:14px;white-space:nowrap">控制变量法：一次只改变一个条件，其他条件都相同</div>
+  <div class="dis-duo">
+    <div class="dis-cup" id="cupA"><div class="cup-tag" id="tagA">冷水 ， 不搅拌 ， 白糖</div><div class="cup-body"></div><div class="water"></div><div class="sugar" id="sugA"></div><div class="rod" id="rodA"></div><div class="cup-time" id="timeA"></div></div>
+    <div class="dis-cup" id="cupB"><div class="cup-tag" id="tagB">冷水 ， 不搅拌 ， 白糖</div><div class="cup-body"></div><div class="water" id="waterB"></div><div class="sugar" id="sugB"></div><div class="rod" id="rodB"></div><div class="cup-time" id="timeB"></div></div>
+  </div>`;
+  ct.innerHTML=`<button class="btn btn-primary" onclick="disCompare('warm')">${ic('sun')} ① 比水温：冷杯对热杯</button><button class="btn btn-primary" onclick="disCompare('stir')">${ic('sparkle')} ② 比搅拌：不搅对搅</button><button class="btn btn-primary" onclick="disCompare('powder')">${ic('drop2')} ③ 比颗粒：白糖对糖粉</button><button class="btn btn-ghost" onclick="disReset()">${ic('refresh')} 重新开始</button>`;
+  let iv=null;
+  window.__cleanupSim=()=>{if(iv)clearInterval(iv);iv=null};
+  window.disCompare=(cond)=>{
+    if(iv){clearInterval(iv);iv=null}
+    const sugA=document.getElementById('sugA'),sugB=document.getElementById('sugB');
+    const rodA=document.getElementById('rodA'),rodB=document.getElementById('rodB');
+    const tagB=document.getElementById('tagB'),waterB=document.getElementById('waterB');
+    const cupA=document.getElementById('cupA'),cupB=document.getElementById('cupB');
+    const timeA=document.getElementById('timeA'),timeB=document.getElementById('timeB');
+    // 复位
+    sugA.className='sugar';sugB.className='sugar';rodA.classList.remove('on');rodB.classList.remove('on');
+    cupA.classList.remove('warm');cupB.classList.remove('warm');
+    timeA.textContent='';timeA.classList.remove('win');timeB.textContent='';timeB.classList.remove('win');
+    const conf={
+      warm:{a:'冷水 ， 不搅拌 ， 白糖',b:'热水 ， 不搅拌 ， 白糖',aSec:90,bSec:20,rodB:false,heated:true,
+        msg:'同样多的水和糖，只改变水温：热水杯大约 20 秒化完，冷水杯要等约 90 秒。水温越高，溶解越快。'},
+      stir:{a:'冷水 ， 不搅拌 ， 白糖',b:'冷水 ， 搅拌 ， 白糖',aSec:90,bSec:30,rodB:true,heated:false,
+        msg:'只改变「搅不搅拌」：搅拌的那杯约 30 秒化完，不搅拌的要 90 秒。搅拌让糖粒更快分散到水里。'},
+      powder:{a:'冷水 ， 不搅拌 ， 白糖',b:'冷水 ， 不搅拌 ， 糖粉',aSec:80,bSec:25,rodB:false,heated:false,
+        msg:'只改变颗粒大小：颗粒细小的糖粉约 25 秒化完，大颗粒白糖要 80 秒。颗粒越小，溶解越快。'}
+    }[cond];
+    tagA.textContent=conf.a;tagB.textContent=conf.b;
+    if(conf.heated)cupB.classList.add('warm');
+    if(conf.rodB)rodB.classList.add('on');
+    let ta=0,tb=0;
+    const doneA=()=>{timeA.textContent='约 '+conf.aSec+' 秒化完'};
+    const doneB=()=>{timeB.textContent='约 '+conf.bSec+' 秒化完';timeB.classList.add('win')};
+    iv=setInterval(()=>{
+      ta+=2;tb+=10;
+      if(ta<conf.aSec){if(ta>conf.aSec*0.45)sugA.classList.add('half')}
+      else{sugA.classList.add('gone');doneA()}
+      if(tb<conf.bSec){if(tb>conf.bSec*0.45)sugB.classList.add('half')}
+      else{sugB.classList.add('gone');doneB()}
+      if(ta>=conf.aSec&&tb>=conf.bSec){clearInterval(iv);iv=null;simFeedback(conf.msg);simDone()}
+    },120);
+    simFeedback('两杯同时开始计时，注意观察哪一杯先化完。');
+  };
+  window.disReset=()=>{
+    if(iv){clearInterval(iv);iv=null}
+    ['sugA','sugB'].forEach(id=>{const el=document.getElementById(id);el.className='sugar'});
+    document.getElementById('rodA').classList.remove('on');
+    document.getElementById('rodB').classList.remove('on');
+    document.getElementById('cupA').classList.remove('warm');
+    document.getElementById('cupB').classList.remove('warm');
+    document.getElementById('tagA').textContent='冷水 ， 不搅拌 ， 白糖';
+    document.getElementById('tagB').textContent='冷水 ， 不搅拌 ， 白糖';
+    document.getElementById('timeA').textContent='';document.getElementById('timeB').textContent='';
+    document.getElementById('timeB').classList.remove('win');
+    simFeedback('换两杯新水，可以再比一次。每次只改变一个条件。');
+  };
+}
+/* ---- 水的三态：冰 → 水 → 水蒸气（带温度计读数） ---- */
+function simThreestate(st,ct){
+  st.className='sim-stage scene-threestate';
+  st.innerHTML=`<div class="ts-sun">${sico('sun',34)}</div><div class="ts-thermo"><span class="t-tag">温度计</span><b id="tsTemp">-5℃</b><span class="t-tag" id="tsTnote">冰块初温</span></div><div class="ts-ice" id="tsIce"></div><div class="ts-water" id="tsWater"></div><div class="ts-vapor" id="tsVapor"></div><div class="ts-label" id="tsLabel">固态（冰）</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" onclick="tsNext()">${ic('sun')} 加热，看它变化</button><button class="btn btn-ghost" onclick="tsReset()">${ic('refresh')} 重新开始</button>`;
+  window.__cleanupSim=null;
+  let step=0,iv=null;
+  window.tsNext=()=>{
+    step++;
+    const lab=document.getElementById('tsLabel');
+    const tb=document.getElementById('tsTemp'),tn=document.getElementById('tsTnote');
+    if(step===1){
+      // 温度升到 0℃ 后保持不变，冰熔化成水
+      if(iv)clearInterval(iv);
+      let t=-5;
+      iv=setInterval(()=>{
+        t++;
+        if(t>=0){tb.textContent='0℃';tn.textContent='熔化中，保持不变';clearInterval(iv);iv=null}
+        else tb.textContent=t+'℃';
+      },130);
+      document.getElementById('tsIce').classList.add('melted');
+      setTimeout(()=>{const w=document.getElementById('tsWater');if(w)w.classList.add('show')},600);
+      lab.innerHTML='液态（水）<br><span style="font-size:13px">（冰熔化，温度保持0℃不变）</span>';
+      simFeedback('冰吸热熔化成水。温度计升到 0℃ 后就停住不动：晶体熔化时温度保持在熔点不变。');
+    }
+    else if(step===2){
+      if(iv)clearInterval(iv);
+      let t=0;
+      iv=setInterval(()=>{
+        t+=2;
+        if(t>=100){tb.textContent='100℃';tn.textContent='沸腾啦！';clearInterval(iv);iv=null}
+        else tb.textContent=t+'℃';
+      },90);
+      document.getElementById('tsWater').classList.add('boiling');
+      setTimeout(()=>{
+        const w=document.getElementById('tsWater');
+        if(!w)return;
+        w.classList.remove('boiling');w.classList.add('vaporized');
+        const vp=document.getElementById('tsVapor');
+        if(!vp)return;
+        const gen=setInterval(()=>{
+          if(!vp.isConnected){clearInterval(gen);return}
+          const v=document.createElement('div');v.className='ts-puff';
+          v.style.left=(24+Math.random()*40)+'%';
+          vp.appendChild(v);setTimeout(()=>v.remove(),2600);
+        },230);
+        window.__tsVaporTimer=gen;
+      },900);
+      lab.innerHTML='气态（水蒸气）<br><span style="font-size:13px">（看不见，飞到空气中）</span>';
+      simFeedback('水平时也会慢慢蒸发；加热到 100℃ 就沸腾，变成看不见的水蒸气飞到空气中。水蒸气遇冷会凝结成水，水再遇冷又会凝固成冰。');
+      simDone();
+    }
+    else{tsReset()}
+  };
+  window.tsReset=()=>{
+    step=0;
+    if(iv){clearInterval(iv);iv=null}
+    if(window.__tsVaporTimer){clearInterval(window.__tsVaporTimer);window.__tsVaporTimer=null}
+    document.getElementById('tsIce').classList.remove('melted');
+    const w=document.getElementById('tsWater');w.classList.remove('show','boiling','vaporized');
+    document.getElementById('tsVapor').innerHTML='';
+    document.getElementById('tsTemp').textContent='-5℃';
+    document.getElementById('tsTnote').textContent='冰块初温';
+    document.getElementById('tsLabel').innerHTML='固态（冰）';
+    simFeedback('又变回冰块了，可以重新观察一次。');
+  };
+}
+/* ---- 观察一杯水：换容器看形状 ---- */
+function simWaterObserve(st,ct){
+  st.className='sim-stage scene-observe';
+  st.innerHTML=`<div class="obs-note" id="obsNote">透明的一杯清水</div><div class="obs-vessel cup" id="obsVessel"><div class="obs-water cup" id="obsWater"></div></div><div class="obs-fan" id="obsFan">🖐️</div>`;
+  ct.innerHTML=`<button class="btn btn-ghost" onclick="obsLook()">${ic('eye')} 看颜色</button><button class="btn btn-ghost" onclick="obsSmell()">${ic('drop2')} 扇闻气味</button><button class="btn btn-ghost" onclick="obsShape()">${ic('flask')} 换个容器</button><button class="btn btn-primary" onclick="obsShake()">${ic('refresh')} 轻轻晃动</button>`;
+  const shapes={
+    cup:'<div class="obs-water cup" id="obsWater"></div>',
+    bowl:'<div class="obs-water bowl" id="obsWater"></div>',
+    bottle:'<div class="obs-water bottle" id="obsWater"></div>'
+  };
+  const names={
+    cup:'倒入杯子：水变成上宽下窄的柱状',
+    bowl:'倒入碗里：水变成又宽又浅',
+    bottle:'倒入瓶子：水变成又高又细'
+  };
+  let cur='cup';
+  const fan=document.getElementById('obsFan');
+  window.obsLook=()=>{
+    document.getElementById('obsNote').textContent='看一看：水没有颜色，是透明的';
+    simFeedback('水没有颜色、透明，所以隔着杯子能看到对面的东西。这是水的第一个特征。');
+  };
+  window.obsSmell=()=>{
+    fan.classList.remove('show');void fan.offsetWidth;fan.classList.add('show');
+    document.getElementById('obsNote').textContent='扇闻法：没有气味（不能直接凑上去闻）';
+    simFeedback('用手扇动空气闻一闻：水没有气味。注意扇闻法，不能把鼻子直接凑到杯口。');
+    setTimeout(()=>fan.classList.remove('show'),2600);
+  };
+  window.obsShape=()=>{
+    cur=cur==='cup'?'bowl':cur==='bowl'?'bottle':'cup';
+    document.getElementById('obsVessel').innerHTML=shapes[cur];
+    document.getElementById('obsVessel').className='obs-vessel '+cur;
+    document.getElementById('obsNote').textContent=names[cur];
+    simFeedback('同样的水倒进不同容器，形状就跟着变。水没有固定的形状。');
+  };
+  window.obsShake=()=>{
+    const w=document.getElementById('obsWater');
+    if(!w)return;
+    w.classList.remove('shaking');void w.offsetWidth;w.classList.add('shaking');
+    document.getElementById('obsNote').textContent='晃一晃：水会流动，水面摇摇晃晃';
+    simFeedback('水会流动，晃动时水面来回摇晃。没有颜色、没有气味、透明、会流动、没有固定形状，这就是水的特征。');
+    simDone();
+  };
+}
+/* ==================== 科学游戏：边玩边学的真游戏 ==================== */
+/* ---- 科学知识库：收集到什么，就学到什么 ---- */
+const KNOWN={
+  planet:[
+    {id:'p_mercury',name:'水星',short:'水',color:'#a9a29b',fact:'水星离太阳最近，白天热到 430℃，夜晚却冷到 -180℃，温差特别大。'},
+    {id:'p_venus',name:'金星',short:'金',color:'#e8c87a',fact:'金星外面裹着厚厚的二氧化碳，表面约 465℃，比水星还热。'},
+    {id:'p_earth',name:'地球',short:'地',color:'#5aa9e6',fact:'地球是目前唯一已知有生命的星球，表面 71% 被水覆盖。'},
+    {id:'p_mars',name:'火星',short:'火',color:'#d9663f',fact:'火星的土是红色的，因为土里含有氧化铁，也就是铁锈。'},
+    {id:'p_jupiter',name:'木星',short:'木',color:'#d8a678',fact:'木星是太阳系最大的行星，那个大红斑是刮了好几百年的风暴。'},
+    {id:'p_saturn',name:'土星',short:'土',color:'#e3cf94',fact:'土星有一圈漂亮的光环，主要是冰块和碎石组成的。'},
+    {id:'p_uranus',name:'天王星',short:'天',color:'#8fd8de',fact:'天王星是"躺着"自转的行星，几乎是横着绕太阳转。'},
+    {id:'p_neptune',name:'海王星',short:'海',color:'#4a6fd6',fact:'海王星离太阳最远，那里的风是太阳系最快的，每小时超过 2000 公里。'},
+  ],
+  matter:[
+    {id:'m_water',name:'H₂O 水',sym:'H₂O',color:'#7ec8f5',fact:'水由氢和氧组成，是生命离不开的物质。'},
+    {id:'m_co2',name:'CO₂ 二氧化碳',sym:'CO₂',color:'#b7b7b7',fact:'植物光合作用要吸收它，我们呼气时也会排出它。'},
+    {id:'m_o2',name:'O₂ 氧气',sym:'O₂',color:'#8ed68a',fact:'我们呼吸需要氧气，空气里大约 21% 是氧气。'},
+    {id:'m_salt',name:'NaCl 食盐',sym:'NaCl',color:'#f0e6d2',fact:'食盐是钠和氯组成的晶体，能溶解在水里。'},
+    {id:'m_h2',name:'H₂ 氢气',sym:'H₂',color:'#c9e5f5',fact:'氢气是最轻的气体，将来可以用来做清洁能源。'},
+    {id:'m_gold',name:'Au 金',sym:'Au',color:'#F2D160',fact:'金是很稳定的金属，不容易生锈变色，所以能长久保存。'},
+    {id:'m_co',name:'CO 一氧化碳',sym:'CO',color:'#4a4a4a',fact:'一氧化碳有毒，它没有颜色也没有气味，会偷偷影响人体健康。'},
+  ],
+  sky:[
+    {id:'s_trope',name:'对流层',fact:'从地面到约 12 公里，云、雨、风都发生在这一层，我们呼吸的空气也主要在这里。'},
+    {id:'s_strato',name:'平流层',fact:'约 12 到 50 公里，臭氧层就在这一层，帮我们挡住太阳的紫外线。'},
+    {id:'s_meso',name:'中间层',fact:'约 50 到 85 公里，流星大多在这里燃烧发光，划过夜空。'},
+    {id:'s_thermo',name:'热层',fact:'约 85 公里以上，极光就出现在这里，温度可以高到上千度。'},
+  ],
+  grow:[
+    {id:'g_sun',name:'阳光',fact:'阳光给植物提供能量，让叶子进行光合作用，制造养分。'},
+    {id:'g_water',name:'水',fact:'水通过根被吸进植物，运到全身，还能帮助植物降温。'},
+    {id:'g_air',name:'二氧化碳',fact:'植物从空气里吸收二氧化碳，和阳光、水一起做出养分。'},
+    {id:'g_rock',name:'石块',fact:'石头会挡住小苗的路，植物扎根需要松软的土壤。'},
+  ],
+};
+const KNOWN_MAP={};
+Object.values(KNOWN).flat().forEach(k=>KNOWN_MAP[k.id]=k);
+const KNOWN_TOTAL=Object.keys(KNOWN_MAP).length;
+function learn(id){
+  if(!Array.isArray(S.learned))S.learned=[];
+  const k=KNOWN_MAP[id];
+  if(!k)return false;
+  if(!S.learned.includes(id)){S.learned.push(id);save();setTimeout(()=>checkBadges(true),30)}
+  if(!window.__sessionLearned)window.__sessionLearned=[];
+  if(!window.__sessionLearned.includes(id))window.__sessionLearned.push(id);
+  const bar=document.getElementById('acKnow');
+  if(bar){
+    bar.innerHTML=`<span class="ak-name">${ic('bulb')} ${k.name}</span><span class="ak-fact">${k.fact}</span>`;
+    bar.classList.remove('show');void bar.offsetWidth;bar.classList.add('show');
+  }
+  return true;
+}
+function gameMark(id){
+  if(!Array.isArray(S.gamesDone))S.gamesDone=[];
+  if(!S.gamesDone.includes(id)){S.gamesDone.push(id);save();setTimeout(()=>checkBadges(true),40)}
+}
+function gameStage(title,body){
+  closeModal();
+  const r=document.getElementById('overlay-root');
+  r.innerHTML=`<div class="overlay game-overlay" id="gameOv"><div class="game-stage">
+    <div class="gs-head"><button class="gs-back" onclick="closeGame()">${ic('back')} 返回</button><h2>${title}</h2><div class="gs-hud" id="gsHud"></div></div>
+    <div class="gs-main" id="gsMain">${body}</div>
+  </div></div>`;
+}
+function closeGame(){
+  window.__gameActive=false;
+  if(window.__keys)for(const k in window.__keys)window.__keys[k]=false;
+  if(window.__gtimer){clearInterval(window.__gtimer);window.__gtimer=null}
+  if(window.__graf){cancelAnimationFrame(window.__graf);window.__graf=null}
+  const r=document.getElementById('overlay-root');if(r)r.innerHTML='';
+}
+function gsHud(html){const h=document.getElementById('gsHud');if(h)h.innerHTML=html}
+function gsWin(title,html,stars,gameId,won){
+  window.__gameActive=false;
+  gameMark(gameId);
+  if(stars)addStars(stars,'');
+  const win=won!==false;
+  if(win)confetti();
+  const sl=window.__sessionLearned||[];
+  let learnPart='';
+  if(sl.length){
+    learnPart=`<div class="gs-learn"><div class="gs-learn-h">${ic('bulb')} 本局认识到 ${sl.length} 个科学知识</div><div class="gs-learn-list">${sl.map(id=>`<span>${KNOWN_MAP[id]?KNOWN_MAP[id].name:id}</span>`).join('')}</div><div class="gs-learn-tip">打开「我的成长」看看你收集了多少知识</div></div>`;
+  }
+  const m=document.getElementById('gsMain');if(!m)return;
+  const loseIco={seed:'stone',planet:'rocket',sky:'stone'}[gameId]||'refresh';
+  const tip=win?'':`<p class="gs-lose-tip">别灰心，这次也攒下了科学知识，再试一次一定能走得更远！</p>`;
+  m.innerHTML=`<div class="gs-win ${win?'':'gs-lose'}"><div class="gs-win-ico">${ic(win?'trophy':loseIco)}</div><h2>${title}</h2>${html}${tip}${learnPart}
+    <div class="gs-win-btns"><button class="btn btn-primary" onclick="${window.__gameRestart||'closeGame()'}">${ic('refresh')} ${win?'再玩一次':'再试一次'}</button><button class="btn" onclick="closeGame()">返回游戏列表</button></div></div>`;
+}
+const AC_W=640,AC_H=420;
+function acDur(){return window.__acDur||60}
+let AC_MUTE=localStorage.getItem('kq_sound_off')==='1';
+function acToggleSound(){AC_MUTE=!AC_MUTE;persistSound();const b=document.querySelector('.ac-sound');if(b)b.classList.toggle('off',AC_MUTE)}
+function persistSound(){try{localStorage.setItem('kq_sound_off',AC_MUTE?'1':'0')}catch(e){}}
+/* 设置弹窗用的音效读写钩子 */
+window.KSL_getSound=()=>!AC_MUTE;
+window.KSL_setSound=(on)=>{AC_MUTE=!on;persistSound();const b=document.querySelector('.ac-sound');if(b)b.classList.toggle('off',AC_MUTE)};
+function beep(freq=440,dur=.1,type='sine'){
+  if(AC_MUTE)return;
+  try{
+    const C=window.__acCtx||(window.__acCtx=new (window.AudioContext||window.webkitAudioContext)());
+    if(C.state==='suspended')C.resume();
+    const o=C.createOscillator(),g=C.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(.0001,C.currentTime);
+    g.gain.exponentialRampToValueAtTime(.045,C.currentTime+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,C.currentTime+dur);
+    o.connect(g);g.connect(C.destination);o.start();o.stop(C.currentTime+dur+.02);
+  }catch(e){}
+}
+function viewGames(app){
+  const done=(S.done||[]).length;
+  const unlockedCount=GAMES.filter(gameUnlocked).length;
+  let s=`<div class="page"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#A8E6CF">${ic('game')}</div><div><h2>科学游戏</h2><p>动手玩游戏，顺手把科学知识收进口袋。完成实验可解锁更多游戏。</p></div></div><span class="game-progress" data-i18n-skip>${gTF('已解锁 {a}/{b}',{a:unlockedCount,b:GAMES.length})}</span></div>
+   <div class="game-grid">${GAMES.map(g=>{
+     const ok=gameUnlocked(g), need=g.need||0;
+     const tag=ok?g.tag:'';
+     const lockTag=ok?'':'<span data-i18n-skip>🔒 '+need+' '+(window.tf?window.tf('个实验'):'实验')+'</span>';
+     return `<button class="game-card ${ok?'':'locked'}" style="background:${g.color}" onclick="startGame('${g.id}')"><span class="play-tag">${tag}${lockTag}</span><div class="gico">${ic(g.icon)}</div><h3>${g.name}</h3><p>${g.desc}</p>${ok?`<span class="game-start">开始游戏 <span class="gs-arrow">${ic('arrow')}</span></span>`:`<span class="game-lock" data-i18n-skip>${gTF('再完成 {n} 个实验解锁',{n:Math.max(0,need-done)})}</span>`}</button>`;
+   }).join('')}</div></div>`;
+  app.innerHTML=s;
+}
+function startGame(id){
+  const g=GAMES.find(x=>x.id===id);
+  if(g&&!gameUnlocked(g)){toast(gTF('再完成 {n} 个实验就能解锁这个游戏',{n:Math.max(0,(g.need||0)-(S.done||[]).length)}),true);return}
+  window.__sessionLearned=[];
+  if(id==='planet')planetCatch();
+  else if(id==='matter')bubbleLab();
+  else if(id==='sky')skyFlight();
+  else seedRunner();
+}
+function arcadeBoot(title,tip,footText){
+  window.__gameActive=true;
+  if(window.__keys)for(const k in window.__keys)window.__keys[k]=false;
+  gameStage(title,`<div class="ac-wrap"><div class="ac-tip">${tip}</div><div class="ac-board"><canvas id="acCv" width="${AC_W}" height="${AC_H}"></canvas></div><div class="ac-know" id="acKnow"><span class="ak-hint">${ic('bulb')} 边玩边学——接到科学物件，这里就会冒出知识</span></div><div class="ac-foot"><span>${footText||''}</span><button class="ac-sound" onclick="acToggleSound()">${ic('sound')} 音效</button></div></div>`);
+  const cv=document.getElementById('acCv');
+  return {cv,ctx:cv.getContext('2d')};
+}
+function acHud(items){gsHud(items.map((v,i)=>`<span id="hs${i}">${v}</span>`).join(''))}
+function acSet(i,v){const e=document.getElementById('hs'+i);if(e)e.textContent=v}
+function acPos(e,cv){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*AC_W,y:(e.clientY-r.top)/r.height*AC_H}}
+function key(...ks){return ks.some(k=>window.__keys&&window.__keys[k])}
+function emit(ps,x,y,color,n=10,spd=3){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,v=Math.random()*spd+.5;
+    ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,color,r:Math.random()*3+2});
+  }
+}
+function stepDrawParticles(ctx,ps){
+  for(let i=ps.length-1;i>=0;i--){
+    const p=ps[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.02;
+    if(p.life<=0){ps.splice(i,1);continue}
+    ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+function starBg(ctx,t,color){
+  ctx.fillStyle=color||'#16213e';ctx.fillRect(0,0,AC_W,AC_H);
+  ctx.fillStyle='#fff';
+  for(let i=0;i<48;i++){
+    const x=(i*137.5)%AC_W,y=((i*73+t*(.3+i%3*.25))%AC_H);
+    ctx.globalAlpha=.25+(i%4)*.18;ctx.fillRect(x,y,2,2);
+  }
+  ctx.globalAlpha=1;
+}
+function dRocket(ctx,x,y,s,rot){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.rotate(rot||0);
+  ctx.fillStyle='#E8614F';ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(14,14);ctx.lineTo(0,7);ctx.lineTo(-14,14);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#8BB4F7';ctx.beginPath();ctx.arc(0,-4,6,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#F2D160';ctx.beginPath();ctx.moveTo(-7,14);ctx.lineTo(0,29+Math.random()*7);ctx.lineTo(7,14);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function dMeteor(ctx,x,y,r){
+  ctx.save();ctx.translate(x,y);ctx.fillStyle='#7a6f6a';ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+  ctx.beginPath();
+  for(let i=0;i<9;i++){
+    const a=i/9*Math.PI*2,rr=r*(.8+((i*7)%5)*.07);
+    const px=Math.cos(a)*rr,py=Math.sin(a)*rr;
+    i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+  }
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.arc(-r*.3,-r*.3,r*.22,0,7);ctx.fill();
+  ctx.restore();
+}
+function dPlanet(ctx,x,y,r,color,label){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle=color;ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,r*.72,-2.4,-.9);ctx.stroke();
+  ctx.fillStyle='#1A1A1A';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label||'',0,1);
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.restore();
+}
+function dSeed(ctx,x,y){
+  ctx.save();ctx.translate(x,y);
+  ctx.fillStyle='#c98b52';ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+  ctx.beginPath();ctx.ellipse(0,14,17,20,0,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#4f9e4a';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(0,-4);ctx.quadraticCurveTo(2,-20,14,-26);ctx.stroke();
+  ctx.fillStyle='#8ed68a';ctx.beginPath();ctx.ellipse(18,-26,10,6,-.5,0,7);ctx.fill();ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(-10,-18,8,5,.5,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#1A1A1A';ctx.beginPath();ctx.arc(6,12,2.5,0,7);ctx.fill();ctx.beginPath();ctx.arc(-6,12,2.5,0,7);ctx.fill();
+  ctx.restore();
+}
+function heartStr(n){return '♥'.repeat(Math.max(0,n))+'♡'.repeat(3-Math.max(0,n))}
+
+/* 1. 行星采集 —— 接住行星认识它，躲开小行星 */
+function planetCatch(){
+  window.__gameRestart='planetCatch()';
+  const {cv,ctx}=arcadeBoot('行星采集','← → 或 A D 或移动鼠标开飞船，接住八大行星认识它们，躲开小行星！','每接住一颗行星就认识它，撞小行星扣 1 颗心。');
+  const DUR=acDur();
+  let px=AC_W/2,py=AC_H-52,items=[],ps=[],score=0,lives=3,over=false,t0=performance.now(),last=0,flash=0,known=new Set();
+  acHud(['得分 0',heartStr(3),'认识 0/8',DUR+'s']);
+  function spawn(){
+    if(Math.random()<.68){
+      const p=KNOWN.planet[Math.floor(Math.random()*8)];
+      items.push({x:40+Math.random()*(AC_W-80),y:-30,vy:2+Math.random()*2.2,r:19,kind:'planet',p});
+    }else{
+      items.push({x:40+Math.random()*(AC_W-80),y:-30,vy:2.2+Math.random()*2,r:19,kind:'rock'});
+    }
+  }
+  cv.addEventListener('pointermove',e=>{px=Math.max(30,Math.min(AC_W-30,acPos(e,cv).x))});
+  function loop(now){
+    if(over)return;
+    if(key('ArrowLeft','a','A'))px-=6.5;
+    if(key('ArrowRight','d','D'))px+=6.5;
+    px=Math.max(30,Math.min(AC_W-30,px));
+    if(now-last>620){last=now;spawn()}
+    starBg(ctx,now/40);
+    flash=Math.max(0,flash-1);
+    ctx.globalAlpha=flash>0&&Math.floor(flash/4)%2?.35:1;
+    dRocket(ctx,px,py,1,0);
+    ctx.globalAlpha=1;
+    for(let i=items.length-1;i>=0;i--){
+      const it=items[i];it.y+=it.vy;
+      if(it.kind==='planet')dPlanet(ctx,it.x,it.y,it.r,it.p.color,it.p.short);
+      else dMeteor(ctx,it.x,it.y,it.r);
+      if(it.y>py-26&&it.y<py+26&&Math.abs(it.x-px)<30){
+        items.splice(i,1);
+        if(it.kind==='rock'){lives--;flash=28;emit(ps,it.x,it.y,'#E8614F',16,4);beep(150,.18,'sawtooth')}
+        else{score+=15;emit(ps,it.x,it.y,it.p.color,12,3);beep(660,.09);if(!known.has(it.p.id)){known.add(it.p.id);learn(it.p.id)}}
+        acSet(0,'得分 '+score);acSet(1,heartStr(lives));acSet(2,'认识 '+known.size+'/8');
+      }else if(it.y>AC_H+40)items.splice(i,1);
+    }
+    stepDrawParticles(ctx,ps);
+    acSet(3,Math.max(0,Math.ceil(DUR-(now-t0)/1000))+'s');
+    if(lives<=0){over=true;gsWin('飞船坏啦',`<p>拿到 ${score} 分，认识了 ${known.size} 颗行星。</p>`,0,'planet',false);return}
+    if((now-t0)/1000>=DUR){over=true;gsWin('采集完成！',`<p>拿到 ${score} 分，认识了 ${known.size} 颗行星。</p>`,Math.max(3,Math.round(score/40)),'planet');return}
+    window.__graf=requestAnimationFrame(loop);
+  }
+  window.__graf=requestAnimationFrame(loop);
+}
+
+/* 2. 物质泡泡 —— 戳破泡泡认识分子和物质 */
+function bubbleLab(){
+  window.__gameRestart='bubbleLab()';
+  const {cv,ctx}=arcadeBoot('物质泡泡','点击或触摸戳破泡泡，认识里面的化学式！连击越高分越多，黑色的有害气体别碰。','戳破泡泡学到知识，连击加分，碰到有害气体扣 1 颗心。');
+  const DUR=acDur();
+  let bubbles=[],ps=[],score=0,combo=0,maxCombo=0,lives=3,over=false,t0=performance.now(),last=0;
+  acHud(['得分 0','连击 0',heartStr(3),'认识 '+new Set().size+'/7',DUR+'s']);
+  const known=new Set();
+  function spawn(){
+    const isBad=Math.random()<.12;
+    const m=isBad?KNOWN_MAP.m_co:KNOWN.matter[Math.floor(Math.random()*(KNOWN.matter.length-1))];
+    bubbles.push({x:60+Math.random()*(AC_W-120),y:AC_H+30,r:22+Math.random()*18,
+      vy:-.8-Math.random()*1.3,kind:isBad?'bad':'good',m,wob:Math.random()*6});
+  }
+  cv.addEventListener('pointerdown',e=>{
+    if(over)return;
+    const p=acPos(e,cv);
+    for(let i=bubbles.length-1;i>=0;i--){
+      const b=bubbles[i];
+      if(Math.hypot(p.x-b.x,p.y-b.y)<b.r+8){
+        bubbles.splice(i,1);
+        if(b.kind==='bad'){lives--;combo=0;emit(ps,b.x,b.y,'#444',18,4);beep(140,.2,'sawtooth')}
+        else{
+          combo++;maxCombo=Math.max(maxCombo,combo);
+          score+=10+Math.min(combo,10)*2;
+          emit(ps,b.x,b.y,b.m.color,14,3.5);beep(480+combo*25,.08);
+        }
+        known.add(b.m.id);learn(b.m.id);
+        acSet(0,'得分 '+score);acSet(1,'连击 '+combo);acSet(2,heartStr(lives));acSet(3,'认识 '+known.size+'/7');
+        break;
+      }
+    }
+  });
+  function loop(now){
+    if(over)return;
+    if(now-last>420){last=now;spawn()}
+    const g=ctx.createLinearGradient(0,0,0,AC_H);g.addColorStop(0,'#eef7ff');g.addColorStop(1,'#fdf6e3');
+    ctx.fillStyle=g;ctx.fillRect(0,0,AC_W,AC_H);
+    ctx.fillStyle='rgba(26,26,26,.08)';ctx.font='bold 92px sans-serif';ctx.textAlign='center';ctx.fillText('化学式',AC_W/2,AC_H/2+32);ctx.textAlign='left';
+    for(let i=bubbles.length-1;i>=0;i--){
+      const b=bubbles[i];b.y+=b.vy;b.wob+=.03;b.x+=Math.sin(b.wob)*.5;
+      ctx.save();ctx.globalAlpha=.92;ctx.fillStyle=b.m.color;ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+      ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill();ctx.stroke();
+      ctx.globalAlpha=1;ctx.fillStyle='#1A1A1A';ctx.font='bold 19px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(b.m.sym,b.x,b.y);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+      ctx.globalAlpha=.5;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x-b.r*.35,b.y-b.r*.38,b.r*.2,0,7);ctx.fill();
+      ctx.restore();
+      if(b.y<-b.r-10)bubbles.splice(i,1);
+    }
+    stepDrawParticles(ctx,ps);
+    acSet(4,Math.max(0,Math.ceil(DUR-(now-t0)/1000))+'s');
+    const el=Math.max(0,Math.ceil(DUR-(now-t0)/1000));
+    if(el<=0){over=true;gsWin('时间到！',`<p>拿到 ${score} 分，最高连击 ${maxCombo}，认识 ${known.size} 种物质。</p>`,Math.max(3,Math.round(score/70)),'matter');return}
+    window.__graf=requestAnimationFrame(loop);
+  }
+  window.__graf=requestAnimationFrame(loop);
+}
+
+/* 3. 大气层穿越 —— 飞越高认识大气分层，躲太空垃圾 */
+function skyFlight(){
+  window.__gameRestart='skyFlight()';
+  const {cv,ctx}=arcadeBoot('大气层穿越','↑ ↓ 或 W S 或移动鼠标控制火箭，飞越大气层，收能量圈认识分层，躲太空垃圾！','飞得越高越冷，飞过每一层都能认识它。');
+  const DUR=acDur();
+  let ry=AC_H/2,obs=[],ps=[],score=0,lives=3,over=false,t0=performance.now(),last=0,flash=0,known=new Set(),layer=0;
+  acHud(['得分 0',heartStr(3),'对流层','认识 0/4',DUR+'s']);
+  const layers=KNOWN.sky;
+  function spawn(){
+    const t=Math.random(),spd=3.2+Math.min(2.5,(performance.now()-t0)/12000);
+    obs.push({x:AC_W+30,y:40+Math.random()*(AC_H-80),v:spd,kind:t<.7?'junk':'ring',r:t<.7?18+Math.random()*12:16});
+  }
+  cv.addEventListener('pointermove',e=>{ry=Math.max(30,Math.min(AC_H-30,acPos(e,cv).y))});
+  function loop(now){
+    if(over)return;
+    if(key('ArrowUp','w','W'))ry-=6;
+    if(key('ArrowDown','s','S'))ry+=6;
+    ry=Math.max(30,Math.min(AC_H-30,ry));
+    if(now-last>540){last=now;spawn()}
+    const elapsed=(now-t0)/1000;
+    const li=Math.min(layers.length-1,Math.floor(elapsed/(DUR/layers.length)));
+    if(li>layer){layer=li;known.add(layers[li].id);learn(layers[li].id);acSet(2,layers[li].name)}
+    // 背景随高度变暖到冷
+    const bg=['#243b5e','#1f3352','#1a2a45','#141f36'][layer];
+    starBg(ctx,now/30,bg);
+    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;
+    for(let i=0;i<10;i++){const y=(i*57+now/8)%AC_H;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(AC_W,y);ctx.stroke()}
+    flash=Math.max(0,flash-1);
+    ctx.globalAlpha=flash>0&&Math.floor(flash/4)%2?.4:1;
+    dRocket(ctx,110,ry,.95,Math.PI/2);
+    ctx.globalAlpha=1;
+    for(let i=obs.length-1;i>=0;i--){
+      const o=obs[i];o.x-=o.v;
+      if(o.kind==='junk')dMeteor(ctx,o.x,o.y,o.r);
+      else{
+        ctx.save();ctx.strokeStyle='#C4D94E';ctx.lineWidth=6;ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.stroke();
+        ctx.strokeStyle='#1A1A1A';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(o.x,o.y,o.r+4,0,7);ctx.stroke();ctx.restore();
+      }
+      if(Math.hypot(o.x-110,o.y-ry)<o.r+22){
+        obs.splice(i,1);
+        if(o.kind==='junk'){lives--;flash=28;emit(ps,110,ry,'#E8614F',18,4);beep(150,.18,'sawtooth')}
+        else{
+          score+=30;emit(ps,o.x,o.y,'#C4D94E',14,3);beep(700,.1);
+          const lk=layers[Math.floor(Math.random()*layers.length)];known.add(lk.id);learn(lk.id);
+        }
+        acSet(0,'得分 '+score);acSet(1,heartStr(lives));acSet(3,'认识 '+known.size+'/4');
+      }else if(o.x<-50)obs.splice(i,1);
+    }
+    stepDrawParticles(ctx,ps);
+    acSet(4,Math.max(0,Math.ceil(DUR-elapsed))+'s');
+    if(lives<=0){over=true;gsWin('撞上太空垃圾了',`<p>飞了 ${Math.floor(elapsed*10)} 米，认识 ${known.size} 层大气。</p>`,0,'sky',false);return}
+    if(elapsed>=DUR){over=true;gsWin('穿越成功！',`<p>飞出了大气层，认识 ${known.size} 层大气，拿到 ${score} 分！</p>`,Math.max(3,Math.round(score/80)),'sky');return}
+    window.__graf=requestAnimationFrame(loop);
+  }
+  window.__graf=requestAnimationFrame(loop);
+}
+
+/* 4. 种子快跑 —— 收集阳光雨露二氧化碳，学光合作用 */
+function seedRunner(){
+  window.__gameRestart='seedRunner()';
+  const {cv,ctx}=arcadeBoot('种子快跑','空格 / ↑ / 点击 让种子跳起来，收集阳光、水和二氧化碳，躲开石头，看小苗长大！','阳光+水+二氧化碳=光合作用，小苗才能长大。');
+  const DUR=acDur(),groundY=AC_H-56;
+  let sy=groundY,vy=0,jumping=false,obs=[],ps=[],score=0,lives=3,over=false,t0=performance.now(),last=0,flash=0,known=new Set();
+  acHud(['得分 0',heartStr(3),'认识 0/4','0m',DUR+'s']);
+  function jump(){if(!jumping){vy=-11;jumping=true;beep(420,.08)}}
+  cv.addEventListener('pointerdown',jump);
+  function spawn(){
+    const t=Math.random(),spd=4+Math.min(2.5,(performance.now()-t0)/12000);
+    if(t<.45)obs.push({x:AC_W+30,y:groundY-26,w:26,h:26,v:spd,kind:'rock',k:'g_rock'});
+    else if(t<.7)obs.push({x:AC_W+30,y:groundY-90,w:26,h:26,v:spd,kind:'sun',k:'g_sun'});
+    else if(t<.87)obs.push({x:AC_W+30,y:groundY-96,w:22,h:30,v:spd,kind:'drop',k:'g_water'});
+    else obs.push({x:AC_W+30,y:groundY-80,w:30,h:28,v:spd,kind:'air',k:'g_air'});
+  }
+  function loop(now){
+    if(over)return;
+    if(key(' ','ArrowUp','w','W'))jump();
+    vy+=.55;sy+=vy;
+    if(sy>=groundY){sy=groundY;vy=0;jumping=false}
+    if(now-last>620){last=now;spawn()}
+    const g=ctx.createLinearGradient(0,0,0,AC_H);g.addColorStop(0,'#bfe3ff');g.addColorStop(1,'#f6fbe8');
+    ctx.fillStyle=g;ctx.fillRect(0,0,AC_W,AC_H);
+    ctx.fillStyle='#F2D160';ctx.beginPath();ctx.arc(560,64,34,0,7);ctx.fill();
+    ctx.strokeStyle='#F2D160';ctx.lineWidth=3;
+    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;ctx.beginPath();ctx.moveTo(560+Math.cos(a)*42,64+Math.sin(a)*42);ctx.lineTo(560+Math.cos(a)*54,64+Math.sin(a)*54);ctx.stroke()}
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    for(let i=0;i<3;i++){const cx=((i*260-now/22)%(AC_W+200)+AC_W+200)%(AC_W+200)-100;ctx.beginPath();ctx.arc(cx,80+i*30,22,0,7);ctx.arc(cx+26,76+i*30,28,0,7);ctx.fill()}
+    ctx.fillStyle='#C4D94E';ctx.fillRect(0,groundY,AC_W,AC_H-groundY);
+    ctx.fillStyle='#8fae3a';ctx.fillRect(0,groundY,AC_W,6);
+    flash=Math.max(0,flash-1);
+    ctx.globalAlpha=flash>0&&Math.floor(flash/4)%2?.4:1;
+    dSeed(ctx,100,sy);
+    ctx.globalAlpha=1;
+    for(let i=obs.length-1;i>=0;i--){
+      const o=obs[i];o.x-=o.v;
+      if(o.kind==='rock'){
+        ctx.fillStyle='#8c8378';ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.moveTo(o.x,o.y+o.h);ctx.lineTo(o.x+o.w*.2,o.y+o.h*.25);ctx.lineTo(o.x+o.w*.6,o.y);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.closePath();ctx.fill();ctx.stroke();
+      }else if(o.kind==='sun'){
+        ctx.fillStyle='#F2D160';ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.arc(o.x+o.w/2,o.y+o.h/2,o.w/2,0,7);ctx.fill();ctx.stroke();
+      }else if(o.kind==='drop'){
+        ctx.fillStyle='#8BB4F7';ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.moveTo(o.x+o.w/2,o.y);ctx.quadraticCurveTo(o.x+o.w,o.y+o.h*.8,o.x+o.w/2,o.y+o.h);ctx.quadraticCurveTo(o.x,o.y+o.h*.8,o.x+o.w/2,o.y);ctx.fill();ctx.stroke();
+      }else{
+        ctx.fillStyle='#c9e0c9';ctx.strokeStyle='#1A1A1A';ctx.lineWidth=2.5;
+        ctx.beginPath();ctx.arc(o.x+o.w/2,o.y+o.h/2,o.w/2,0,7);ctx.fill();ctx.stroke();
+        ctx.fillStyle='#1A1A1A';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('CO₂',o.x+o.w/2,o.y+o.h/2);ctx.textAlign='left';ctx.textBaseline='alphabetic';
+      }
+      const hitX=o.x<126&&o.x+o.w>86;
+      const hitY=o.kind==='rock'?(sy+34>o.y+6):(sy+34>o.y&&sy<o.y+o.h);
+      if(hitX&&hitY){
+        obs.splice(i,1);
+        if(o.kind==='rock'){lives--;flash=28;emit(ps,100,sy,'#E8614F',16,4);beep(150,.18,'sawtooth')}
+        else{score+=15;emit(ps,o.x,o.y,o.kind==='sun'?'#F2D160':'#8BB4F7',12,3);beep(o.kind==='sun'?720:560,.09)}
+        if(!known.has(o.k)){known.add(o.k);learn(o.k)}
+        acSet(0,'得分 '+score);acSet(1,heartStr(lives));acSet(2,'认识 '+known.size+'/4');
+      }else if(o.x<-50)obs.splice(i,1);
+    }
+    stepDrawParticles(ctx,ps);
+    const elapsed=(now-t0)/1000;
+    acSet(3,Math.floor(elapsed*10)+'m');
+    acSet(4,Math.max(0,Math.ceil(DUR-elapsed))+'s');
+    if(lives<=0){over=true;gsWin('撞到石头啦',`<p>跑了 ${Math.floor(elapsed*10)} 米，认识 ${known.size} 个生长知识。</p>`,0,'seed',false);return}
+    if(elapsed>=DUR){over=true;gsWin('到达终点！',`<p>小苗长大了！认识 ${known.size} 个生长知识，拿到 ${score} 分。</p>`,Math.max(3,Math.round(score/70)),'seed');return}
+    window.__graf=requestAnimationFrame(loop);
+  }
+  window.__graf=requestAnimationFrame(loop);
+}
+if(!window.__keyReady){
+  window.__keyReady=true;window.__keys={};
+  window.addEventListener('keydown',e=>{
+    window.__keys[e.key]=true;window.__keys[e.code]=true;
+    if(window.__gameActive&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(e.key))e.preventDefault();
+  });
+  window.addEventListener('keyup',e=>{window.__keys[e.key]=false;window.__keys[e.code]=false});
+  window.addEventListener('blur',()=>{if(window.__keys)for(const k in window.__keys)window.__keys[k]=false});
+}
+
+/* ==================== 科普乐园 ==================== */
+function viewArticles(app){
+  let s=`<div class="page"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#EFC7D8">${ic('book')}</div><div><h2>科普乐园</h2><p>有趣的知识故事，读一读，长见识</p></div></div></div>
+   <div class="article-grid">${ARTICLES.map(a=>`<div class="article-card" onclick="readArticle('${a.id}')"><div class="article-thumb" style="background:${a.color}">${ic(a.icon)}</div><div class="article-info"><div class="a-tag" style="color:${a.tagColor}">✦ ${a.cat}</div><h3>${a.title}</h3><p>${a.desc}</p></div></div>`).join('')}</div></div>`;
+  app.innerHTML=s;
+}
+function readArticle(id){const a=ARTICLES.find(x=>x.id===id);modal(a.title,`<div style="margin-bottom:16px"><span class="d-tag" style="background:var(--lavender-soft);color:${a.tagColor}">✦ ${a.cat}</span></div><div class="article-body">${a.body}</div>`)}
+
+/* ==================== 我的成长 ==================== */
+function viewMe(app){
+  const earned=JSON.parse(localStorage.getItem(KEY+'_badges')||'[]');
+  const pct=Math.min(100,Math.round(S.done.length/EXPS.length*100));
+  const who=CUR?esc(CUR.name):'游客';
+  const sub=USER?(REMOTE_MODE?'进度已同步到公共账号':STATIC_MODE?'进度已保存在当前浏览器':'进度已保存在这台电脑'):(REMOTE_MODE?'登录后可在不同设备继续':'游客进度也保存在这台电脑');
+  let s=`<div class="page"><div class="profile-hero">${avatarHTML(CUR||{color:'#fff'},'avatar','user')}<div class="profile-info"><div style="font-size:13px;opacity:.9;font-weight:700">${CUR?'小小科学家档案':'游客档案'}</div><h2>${who}</h2><p>已完成 ${S.done.length} 个实验 ， 获得 ${S.stars} 颗星星 ， 进度 ${pct}%</p><div class="level-bar"><i style="width:${pct}%"></i></div></div></div>`;
+  s+=`<div class="hero-account" style="margin-top:14px">${ic('user')}<span>${sub}</span><button onclick="openAccount()">${CUR?'账号中心':'登录 / 注册'}</button></div>`;
+  const learnedCount=(S.learned||[]).length;
+  s+=`<div class="stat-row" style="margin-top:22px">
+   ${statCard('flask','#E8614F',S.done.length,'完成实验')}
+   ${statCard('star','#F2D160',S.stars,'获得星星')}
+   ${statCard('medal','#C5B5E0',earned.length,'获得徽章')}
+   ${statCard('bulb','#A8E6CF',learnedCount+' / '+KNOWN_TOTAL,'学到知识')}</div>`;
+  if(learnedCount){
+    const lk=(S.learned||[]).map(id=>KNOWN_MAP[id]).filter(Boolean);
+    s+=`<div class="section"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#A8E6CF">${ic('bulb')}</div><div><h2>我的知识收藏</h2><p>玩游戏时收集到的 ${lk.length} 个科学知识</p></div></div></div>
+     <div class="know-grid">${lk.map(k=>`<div class="know-card"><div class="know-ico">${ic(k.sym?'atom':k.short?'planet':k.name==='阳光'?'sun':k.name==='水'?'droplet':'leaf')}</div><div class="know-body"><h4>${k.name}</h4><p>${k.fact}</p></div></div>`).join('')}</div></div>`;
+  }
+  s+=`<div class="section"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#F2D160">${ic('trophy')}</div><div><h2>我的徽章</h2><p>完成挑战，收集所有徽章吧</p></div></div></div>
+   <div class="badge-grid">${BADGES.map(b=>{const got=earned.includes(b.id);return`<div class="badge ${got?'':'locked'}"><div class="bico" style="background:${b.color}">${ic(b.icon)}</div><h4>${b.name}</h4><p>${got?'已获得':b.desc}</p></div>`}).join('')}</div></div>`;
+  s+=`<div class="section"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#A8E6CF">${ic('book')}</div><div><h2>我的观察记录</h2><p>你写下的每一个发现</p></div></div></div>`;
+  const notes=Object.entries(S.notes).filter(([k,v])=>v&&v.trim());
+  s+=notes.length?`<div class="panel" style="padding:16px 20px">${notes.map(([k,v])=>{const e=EXPS.find(x=>x.id===k);return`<div style="padding:12px 0;border-bottom:1px solid var(--border)"><div style="font-weight:900;color:var(--purple-deep);margin-bottom:4px">${ic('flask')} ${e?e.name:'实验'}</div><div style="color:var(--ink-soft);font-size:13px;line-height:1.6">${v}</div></div>`}).join('')}</div>`:`<div class="empty">${ic('book')}<h3>还没有观察记录</h3><p>去做个实验，写下第一个发现。</p><button class="btn btn-primary" style="margin-top:14px" onclick="go('lab')">去实验超市</button></div>`;
+  s+=`</div><div class="footer">每一次动手，都是一次成长</div></div>`;
+  app.innerHTML=s;
+}
+function statCard(icon,color,num,lbl){return`<div class="stat-card"><div class="stat-ico" style="background:${color}">${ic(icon)}</div><div><div class="stat-num">${num}</div><div class="stat-lbl">${lbl}</div></div></div>`}
+
+/* ==================== 帮助 ==================== */
+function showHelp(){modal('使用帮助',`<div class="article-body">
+  <h3>欢迎来到格物童趣。</h3>
+  <p>名字取自《大学》「格物致知」——亲手探究事物的道理，就能获得真知。这里是专为小学生打造的科学探索平台，你可以像小科学家一样动手做实验、玩游戏、读科普故事。</p>
+  <h3>怎么玩？</h3>
+  <p><strong>1. 实验超市：</strong>挑选感兴趣的实验，按照步骤操作，还能在「互动实验室」里动手试一试，完成后能获得星星和徽章。</p>
+  <p><strong>2. 科学游戏：</strong>开飞船采集行星、戳物质泡泡、穿越大气层、帮种子快跑，四个游戏边玩边认识科学知识。</p>
+  <p><strong>3. 科普乐园：</strong>读有趣的知识小故事。</p>
+  <p><strong>4. 我的成长：</strong>查看你的星星、徽章、观察记录和收集到的科学知识。</p>
+  <p><strong>5. 科学课程：</strong>按年级和单元看教学视频，看完自己动手做对应实验。</p>
+  <p><strong>6. 我的任务：</strong>每天抽 2 个实验、本周抽 5 个实验，做完自动打勾还能拿到星星。</p>
+  <h3>账号</h3>
+  <p>点右上角的头像就能创建或切换本机账号。注册只要一个昵称和密码，不用联网。登录后星星、徽章和观察记录都归到这个本机账号。</p>
+  <p>不想注册也能玩。${REMOTE_MODE?'游客进度保存在当前浏览器；注册并登录后，账号进度会同步到公共账号服务。':STATIC_MODE?'游客和账号的进度都保存在当前浏览器中，不会上传到 GitHub。':'游客和账号的进度都由这台电脑上的本机服务保存，不需要连接互联网。'}</p>
+  <div class="fact">${REMOTE_MODE?'账号、学习进度和论坛由公共账号服务保存。在手机、平板或另一台电脑登录同一个昵称和密码，就能继续之前的进度。':STATIC_MODE?'GitHub Pages 只有静态页面，所以账号和论坛只属于当前浏览器。换浏览器或换设备前，请在账号中心导出浏览器备份。':'所有资料都保存在项目的 data 文件夹里。复制这个文件夹即可备份；迁移到别的电脑时，请把 data 文件夹和项目一起复制。'}</div>
+  <p style="margin-top:14px">安全提示：真实实验请在家长或老师指导下进行，注意保护眼睛和皮肤，不要单独使用火源和电器。</p>
+  </div>`)}
+
+/* ==================== 启动 ==================== */
+document.getElementById('brandHome').addEventListener('click',()=>go('home'));
+document.getElementById('helpBtn').addEventListener('click',showHelp);
+checkBadges(false);
+go('home');restoreSession();
+
+/* ===== 7 个补齐的互动演示 ===== */
+/* 影子：移动光源看影子长短 */
+function simShadow(st,ct){
+  st.className='sim-stage scene-shadow';let h=0,side=1;
+  st.innerHTML=`<div class="sh-ground"></div><div class="sh-pencil"></div><div class="sh-shadow" id="shShadow"></div><div class="sh-light" id="shLight">${sico('sun',36)}</div><div class="sh-hint" id="shHint">光源在低处，影子很长</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" onclick="shRaise()">${ic('arrow')} 把手电筒举高一点</button><button class="btn btn-ghost" onclick="shSide()">${ic('back')} 把手电筒移到另一边</button><button class="btn btn-ghost" onclick="shReset()">${ic('refresh')} 重新开始</button>`;
+  const paint=()=>{
+    const len=140-h*16,shadow=document.getElementById('shShadow'),light=document.getElementById('shLight');
+    shadow.style.width=len+'px';
+    shadow.style.left='30%';shadow.style.right='auto';shadow.style.transformOrigin='left center';
+    shadow.style.transform=side===1?'rotate(-4deg)':'scaleX(-1) rotate(4deg)';
+    light.style.left=(side===1?10:62)+'%';light.style.top=(30+h*16)+'px';
+    const dir=side===1?'光在左边，影子在右边':'光在右边，影子在左边';
+    document.getElementById('shHint').textContent=dir+' ， '+(h<2?'影子很长':h<4?'影子变短了':'影子最短（像中午的太阳）');
+    const btn=document.querySelector('#simControls .btn-primary');if(btn)btn.disabled=h>=5;
+    simFeedback(dir+'。光越斜，影子越长；光源举高，影子就变短。');
+  };
+  window.shRaise=()=>{h=Math.min(h+1,5);paint();if(h>=5)simDone()};
+  window.shSide=()=>{side=side===1?2:1;paint()};
+  window.shReset=()=>{h=0;side=1;paint()};
+  paint();
+}
+/* 导体检测：逐个物品接入电路，看灯泡是否亮 */
+function simConductor(st,ct){
+  st.className='sim-stage scene-conduct';
+  const items=[['铜丝',true],['橡皮',false],['塑料尺',false],['干燥木筷',false],['铁钉',true]];
+  const tested=new Set();
+  st.innerHTML=`<div class="cond-circuit"><div class="cond-battery">${sico('battery',28)}<small>电池</small></div><div class="cond-gap"><div class="cond-bulb" id="condBulb">${sico('bulb',34)}</div><div class="cond-slot" id="condSlot">检测位置</div></div></div><div class="cond-items" id="condItems">${items.map((x,i)=>`<button class="cond-item" data-i="${i}" onclick="condTest(${i})">${x[0]}</button>`).join('')}</div><div class="cond-note" id="condNote">点一个物品，接进电路试试看</div>`;
+  ct.innerHTML=`<button class="btn btn-ghost" onclick="condReset()">${ic('refresh')} 清空结果</button>`;
+  window.condTest=(i)=>{
+    const [name,ok]=items[i];
+    const bulb=document.getElementById('condBulb');bulb.classList.toggle('on',ok);
+    document.querySelectorAll('.cond-item').forEach((b,x)=>b.classList.toggle('sel',x===i));
+    document.getElementById('condSlot').textContent=name;
+    document.getElementById('condNote').innerHTML=ok?`${name}接入后灯泡亮了：它是<strong>导体</strong>，容易导电。`:`${name}接入后灯泡不亮：它是<strong>绝缘体</strong>，不容易导电。`;
+    tested.add(i);if(tested.size>=3)simDone();
+    simFeedback(ok?`灯泡亮了。${name}是导体，电流能通过它形成闭合回路。`:`灯泡没亮。${name}是绝缘体，电流很难通过。`);
+  };
+  window.condReset=()=>{tested.clear();document.getElementById('condBulb').classList.remove('on');document.querySelectorAll('.cond-item').forEach(b=>b.classList.remove('sel'));document.getElementById('condSlot').textContent='检测位置';document.getElementById('condNote').textContent='点一个物品，接进电路试试看';simFeedback('检测端空着，回路断开，灯泡不亮。')};
+}
+/* 天气观测：切换天气，记录气温/风向/降水量/云量 */
+function simWeather(st,ct){
+  st.className='sim-stage scene-weather';let day=0;
+  const days=[['晴',28,'东南风 2级',0,'少云'],['多云',25,'东风 3级',0,'多云'],['小雨',21,'北风 3级',8,'阴'],['晴',30,'南风 2级',0,'少云'],['中雨',19,'西北风 4级',16,'阴'],['阴',22,'西风 2级',0,'多云'],['晴',27,'东南风 2级',0,'少云']];
+  st.innerHTML=`<div class="wx-sky" id="wxSky">${sico('sun',42)}</div><div class="wx-wind" id="wxWindArrow">风向 →</div><div class="wx-table"><div class="wx-row"><span>天气</span><b id="wxType">晴</b></div><div class="wx-row"><span>气温</span><b id="wxTemp">28℃</b></div><div class="wx-row"><span>风向</span><b id="wxWind">东南风 2级</b></div><div class="wx-row"><span>降水量</span><b id="wxRain">0 毫米</b></div><div class="wx-row"><span>云量</span><b id="wxCloud">少云</b></div></div><div class="wx-chart" id="wxChart"></div><div class="wx-day" id="wxDay">星期一</div>`;
+  ct.innerHTML=`<button class="btn btn-primary" onclick="wxNext()">${ic('arrow')} 观测下一天</button><button class="btn btn-ghost" onclick="wxReset()">${ic('refresh')} 重新开始</button>`;
+  const wk=['星期一','星期二','星期三','星期四','星期五','星期六','星期日'];
+  const temps=[28];
+  const drawChart=()=>{
+    const host=document.getElementById('wxChart');if(!host)return;
+    host.innerHTML=temps.map((t,i)=>`<div class="wx-bar-wrap"><b class="wx-temp">${t}°</b><div class="wx-bar" style="height:${Math.max(12,(t-16)*5)}px"></div><small class="wx-daylab">${wk[i].slice(2)}</small></div>`).join('');
+  };
+  drawChart();
+  window.wxNext=()=>{
+    if(day>=6){simFeedback('一周的天气记录完成。把这些数字画成折线图，就能看出气温变化的规律。');return}
+    day++;if(day>=6)simDone();const [ty,temp,wind,rain,cloud]=days[day];
+    temps.push(temp);drawChart();
+    const sky=document.getElementById('wxSky');
+    sky.innerHTML=ty.includes('雨')?sico('cloud',42):ty==='阴'?sico('cloud',42):ty==='多云'?sico('cloud',42):sico('sun',42);
+    document.getElementById('wxType').textContent=ty;
+    document.getElementById('wxTemp').textContent=temp+'℃';
+    document.getElementById('wxWind').textContent=wind;
+    document.getElementById('wxRain').textContent=rain+' 毫米';
+    document.getElementById('wxCloud').textContent=cloud;
+    document.getElementById('wxDay').textContent=wk[day];
+    const wa=document.getElementById('wxWindArrow');if(wa)wa.textContent=wind+' →';
+    simFeedback(`第 ${day+1} 天：${ty}，${temp}℃，${wind}。每天用同样的方法记录，左边正在画出一周气温柱状图，就能比较天气的变化。`);
+  };
+  window.wxReset=()=>{day=0;temps.length=0;temps.push(28);drawChart();document.getElementById('wxSky').innerHTML=sico('sun',42);document.getElementById('wxType').textContent='晴';document.getElementById('wxTemp').textContent='28℃';document.getElementById('wxWind').textContent='东南风 2级';document.getElementById('wxRain').textContent='0 毫米';document.getElementById('wxCloud').textContent='少云';document.getElementById('wxDay').textContent='星期一';const wa=document.getElementById('wxWindArrow');if(wa)wa.textContent='风向 →';simFeedback('回到星期一，可以重新观测这一周的天气。')};
+}
+/* 杠杆：移动支点，比较抬起重物需要的力 */
+function simLever(st,ct){
+  st.className='sim-stage scene-lever';let pos=2,pressing=false;
+  st.innerHTML=`<svg class="rb-svg" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet">
+    <defs><marker id="lvArrow" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C9523E"/></marker></defs>
+    <path d="M20 238 H620" stroke="#C3D2E0" stroke-width="3"/>
+    <g id="lvBarGroup">
+      <path d="M92 172 H548" stroke="#C89B62" stroke-width="14" stroke-linecap="round"/>
+      <path d="M74 172 L84 142 L108 130 L132 144 L140 172 Z" fill="#9AA5B1" stroke="#66727F" stroke-width="2.5"/>
+      <text x="107" y="159" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">石头</text>
+      <path d="M526 142 V172" stroke="#C9523E" stroke-width="5" marker-end="url(#lvArrow)"/>
+      <path d="M514 132 Q530 118 542 132 L548 142 H508 Z" fill="#F2C9A0" stroke="#B98B64" stroke-width="2"/>
+    </g>
+    <path id="lvFulcrum" d="" fill="#6E8FA8" stroke="#4E6E85" stroke-width="2"/>
+    <circle id="lvPivotDot" cx="0" cy="172" r="5" fill="#3F6580"/>
+    <path id="lvLeadF" d="" stroke="#3F6580" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="104" y="108" text-anchor="middle" fill="#5A6B7C" font-size="12" font-weight="900">阻力点（石头）</text>
+    <text x="530" y="108" text-anchor="middle" fill="#C9523E" font-size="12" font-weight="900">动力点（手向下压）</text>
+    <text id="lvFulcrumLabel" x="0" y="217" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">支点</text>
+    <text id="lvCaption" x="320" y="30" text-anchor="middle" fill="#5A4A34" font-size="13" font-weight="900">第 1 步：把木块垫在硬纸板下面做支点</text>
+    <rect x="230" y="244" width="180" height="16" rx="8" fill="#E4E9F0" stroke="#B8C4D2" stroke-width="1.5"/>
+    <rect id="lvBar" x="230" y="244" width="99" height="16" rx="8" fill="#E8614F"/>
+    <text id="lvTxt" x="422" y="257" fill="#C9523E" font-size="12" font-weight="900">一般</text>
+  </svg>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="lvNextBtn" onclick="lvNext()">${ic('arrow')} 把支点移向石头</button><button class="btn btn-ghost" onclick="lvPress()">${ic('arrow')} 压一压试试</button><button class="btn btn-ghost" onclick="lvReset()">${ic('refresh')} 重新开始</button>`;
+  const vals=[92,74,55,36,20],names=['很费力','比较费力','一般','比较省力','非常省力'];
+  const caps=['第 1 步：把木块垫在硬纸板下面做支点','第 2 步：把石头放在纸板一端','第 3 步：按住另一端向下压，石头被撬起','第 4 步：支点向石头移近，更省力了','第 4 步：支点最靠近石头，动力臂最长、最省力'];
+  const paint=()=>{
+    const x=420-pos*55;
+    const f=document.getElementById('lvFulcrum');if(f)f.setAttribute('d',`M${x} 178 L${x-22} 232 L${x+22} 232 Z`);
+    const dot=document.getElementById('lvPivotDot');if(dot)dot.setAttribute('cx',x);
+    const lab=document.getElementById('lvFulcrumLabel');if(lab)lab.setAttribute('x',x);
+    const lead=document.getElementById('lvLeadF');if(lead)lead.setAttribute('d',`M${x} 216 V236`);
+    const bar=document.getElementById('lvBar');if(bar)bar.setAttribute('width',vals[pos]);
+    const txt=document.getElementById('lvTxt');if(txt)txt.textContent=names[pos];
+    const cap=document.getElementById('lvCaption');if(cap)cap.textContent=caps[pos];
+    const grp=document.getElementById('lvBarGroup');if(grp)grp.setAttribute('transform',`rotate(${pressing?3.5:0} ${x} 172)`);
+    const b=document.getElementById('lvNextBtn');if(b){b.disabled=pos>=4;b.innerHTML=pos>=4?ic('check')+' 已到最省力':ic('arrow')+' 把支点移向石头'}
+    if(!pressing)simFeedback(pos<2?'第 4 步对比：支点离石头远、离手近，动力臂短，抬起来很费力。':pos===2?'支点居中，动力臂和阻力臂差不多长，用力一般。':'第 4 步对比：支点越靠近石头，动力臂越长、阻力臂越短，就越省力。撬棍就是这样用的。');
+  };
+  window.lvNext=()=>{pos=Math.min(pos+1,4);paint();if(pos>=4)simDone()};
+  window.lvPress=()=>{pressing=true;paint();simFeedback(`按住另一端向下压，石头被撬起来。此时用力${names[pos]}。`);setTimeout(()=>{pressing=false;const g=document.getElementById('lvBarGroup');if(g)g.setAttribute('transform',`rotate(0 ${420-pos*55} 172)`)},650)};
+  window.lvReset=()=>{pos=2;pressing=false;paint()};
+  paint();
+}
+/* 太阳系：点击行星按由近到远排序 */
+function simSolar(st,ct){
+  st.className='sim-stage scene-solar';
+  const planets=[
+    {n:'水星',c:'#A9A29B',s:14},{n:'金星',c:'#E8C07D',s:21},{n:'地球',c:'#5EA9E8',s:23},{n:'火星',c:'#D9704B',s:18},
+    {n:'木星',c:'#D9A979',s:34},{n:'土星',c:'#E7C98A',s:30,ring:true},{n:'天王星',c:'#9FDCE0',s:25},{n:'海王星',c:'#4B72D8',s:24}
+  ];
+  const orbit=(i)=>({rx:40+i*20,ry:15+i*7.5});
+  const orbits=planets.map((p,i)=>{const o=orbit(i);return `<ellipse cx="320" cy="118" rx="${o.rx}" ry="${o.ry}" fill="none" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="1.5"/>`}).join('');
+  const dot=p=>`<i class="so-dot" style="width:${p.s}px;height:${p.s}px;background:${p.c};border-radius:50%;display:inline-block;flex:none"></i>`;
+  let chosen=[];
+  st.innerHTML=`<svg class="rb-svg" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet">
+    <defs><radialGradient id="soSunG"><stop offset="0" stop-color="#FFF6B0"/><stop offset=".7" stop-color="#FFC94A"/><stop offset="1" stop-color="#F08A2E"/></radialGradient></defs>
+    ${orbits}
+    <circle cx="320" cy="118" r="30" fill="url(#soSunG)"/>
+    <circle cx="320" cy="118" r="42" fill="none" stroke="#FFD35E" stroke-opacity=".35" stroke-width="2"/>
+    <text x="320" y="123" text-anchor="middle" fill="#8A5A12" font-size="11" font-weight="900">太阳</text>
+    <g id="soPlaced"></g>
+    <text x="320" y="26" text-anchor="middle" fill="#FFE9A8" font-size="12" font-weight="900" id="soTitle">按由近到远顺序点击下面的行星</text>
+    <text x="320" y="47" text-anchor="middle" fill="#C9D6F5" font-size="10" font-weight="800" id="soTrack">还没开始排</text>
+  </svg><div class="so-pool" id="soPool">${planets.slice().sort(()=>Math.random()-.5).map(p=>`<button class="so-planet" onclick="soPick('${p.n}',this)">${dot(p)}${p.n}</button>`).join('')}</div>`;
+  ct.innerHTML=`<button class="btn btn-ghost" onclick="soReset()">${ic('refresh')} 重新排</button>`;
+  window.soPick=(name,btn)=>{
+    const idx=chosen.length;
+    if(idx>=8)return;
+    const correct=planets[idx].n;
+    if(name!==correct){simFeedback(`顺序不对。第 ${idx+1} 位应该是「${correct}」，再想想口诀「水金地火木土天海」。`);return}
+    chosen.push(name);btn.classList.add('used');btn.disabled=true;
+    const angles=[-1.2,0.2,1.3,2.4,3.3,4.2,5.1,6.0];
+    const p=planets[idx],o=orbit(idx),a=angles[idx];
+    const x=320+o.rx*Math.cos(a),y=118+o.ry*Math.sin(a);
+    const g=document.getElementById('soPlaced');
+    const labelY=y+p.s/2+14;
+    if(g)g.insertAdjacentHTML('beforeend',`<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${p.s/2}" fill="${p.c}" stroke="#fff" stroke-width="1.2"/>${p.ring?`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${p.s*.85}" ry="${p.s*.28}" fill="none" stroke="#F0DCA8" stroke-width="2.5" transform="rotate(-18 ${x.toFixed(1)} ${y.toFixed(1)})"/>`:''}<text x="${x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" fill="#FFF3BE" font-size="11" font-weight="800">${p.n}</text></g>`);
+    const track=document.getElementById('soTrack');if(track)track.textContent='已排：'+chosen.join(' → ');
+    if(chosen.length===8){const t=document.getElementById('soTitle');if(t)t.textContent='顺序正确：水金地火木土天海';simFeedback('八大行星由近到远：水星、金星、地球、火星、木星、土星、天王星、海王星。地球排在第 3 位。');simDone()}
+    else simFeedback(`正确！第 ${chosen.length} 位是${name}，继续排下一位。`);
+  };
+  window.soReset=()=>{
+    chosen=[];const track=document.getElementById('soTrack');if(track)track.textContent='还没开始排';
+    const placed=document.getElementById('soPlaced');if(placed)placed.innerHTML='';
+    document.querySelectorAll('.so-planet').forEach(b=>{b.classList.remove('used');b.disabled=false});
+    const t=document.getElementById('soTitle');if(t)t.textContent='按由近到远顺序点击下面的行星';
+    simFeedback('卡片打乱重新排，试试记住口诀「水金地火木土天海」。');
+  };
+}
+/* 日食月食：天体顺序与文字、反馈完全一致 */
+function simEclipse(st,ct){
+  st.className='sim-stage scene-eclipse';
+  const stars=Array.from({length:26},(_,i)=>{const x=(i*97+43)%620+10,y=(i*53+29)%190+20,r=i%5===0?1.6:1;return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.25+(i%4)*.16}"/>`}).join('');
+  st.innerHTML=`<svg class="rb-svg" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <radialGradient id="ecSunG"><stop offset="0" stop-color="#FFF7B5"/><stop offset=".7" stop-color="#FFCE4A"/><stop offset="1" stop-color="#EE8A2B"/></radialGradient>
+      <radialGradient id="ecEarthG" cx="35%" cy="30%"><stop offset="0" stop-color="#8FD6F5"/><stop offset=".6" stop-color="#3F8FC8"/><stop offset="1" stop-color="#24527E"/></radialGradient>
+      <linearGradient id="ecShadowG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#121A35" stop-opacity=".85"/><stop offset="1" stop-color="#121A35" stop-opacity=".45"/></linearGradient>
+    </defs>
+    ${stars}
+    <g id="ecEarth" class="ec-body"><circle cx="470" cy="140" r="42" fill="url(#ecEarthG)"/><path d="M448 118 Q462 110 472 122 Q466 134 452 132 Z M482 148 Q494 144 500 156 Q490 166 480 160 Z" fill="#7EC48B" opacity=".85"/><text x="470" y="200" text-anchor="middle" fill="#CFE8FA" font-size="12" font-weight="900">地球</text></g>
+    <g id="ecMoon" class="ec-body"><circle id="ecMoonBall" cx="274" cy="140" r="18" fill="#E8E2C8" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><text id="ecMoonLabel" x="274" y="176" text-anchor="middle" fill="#F2EDD6" font-size="11" font-weight="900">月亮</text></g>
+    <g id="ecSun"><circle cx="82" cy="140" r="30" fill="url(#ecSunG)"/><circle cx="82" cy="140" r="40" fill="none" stroke="#FFD35E" stroke-opacity=".4" stroke-width="2"/><g stroke="#FFD35E" stroke-width="2.5" stroke-linecap="round" opacity=".75"><path d="M82 88 V78 M82 202 V212 M30 140 H20 M134 140 H144 M45 103 L38 96 M119 177 L126 184 M119 103 L126 96 M45 177 L38 184"/></g><text x="82" y="200" text-anchor="middle" fill="#FFE9A8" font-size="12" font-weight="900">太阳</text></g>
+    <g id="ecLight" stroke="#FFD35E" stroke-width="2" opacity=".55"><path d="M116 112 H250 M116 140 H250 M116 168 H250"/></g>
+    <path id="ecCone" d="" fill="url(#ecShadowG)" opacity="0"/>
+    <circle id="ecSpot" cx="470" cy="140" r="0" fill="#101733" opacity=".7"/>
+    <text id="ecOrder" x="320" y="28" text-anchor="middle" fill="#FFF3BE" font-size="15" font-weight="900">太阳 → 月亮 → 地球</text>
+    <text id="ecNote" x="320" y="256" text-anchor="middle" fill="#CFE0FF" font-size="13" font-weight="800">日食：月亮挡在太阳和地球中间</text>
+  </svg>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="ecBtn" onclick="ecNext()">${ic('arrow')} 切换到月食</button><button class="btn btn-ghost" onclick="ecReset()">${ic('refresh')} 重新开始</button>`;
+  let mode=0;
+  const paint=()=>{
+    const moon=document.getElementById('ecMoonBall'),moonLab=document.getElementById('ecMoonLabel');
+    const cone=document.getElementById('ecCone'),spot=document.getElementById('ecSpot'),light=document.getElementById('ecLight');
+    if(!moon||!cone||!spot||!moonLab)return;
+    if(light){const end=mode===0?250:424;light.innerHTML=`<path d="M116 112 H${end} M116 140 H${end} M116 168 H${end}"/>`}
+    if(mode===0){
+      moon.setAttribute('cx',274);moonLab.setAttribute('x',274);moon.setAttribute('fill','#E8E2C8');
+      cone.setAttribute('d','M274 122 L468 98 L468 182 L274 158 Z');cone.setAttribute('opacity','.75');
+      spot.setAttribute('cx',470);spot.setAttribute('r',12);
+      const o=document.getElementById('ecOrder');if(o)o.textContent='太阳 → 月亮 → 地球';
+      const n=document.getElementById('ecNote');if(n)n.textContent='日食：月亮挡在太阳和地球中间';
+      simFeedback('日食时，月亮运行到太阳和地球之间，把太阳光挡住了，地球上被影子罩住的地方就看不见太阳。观察日食必须用专业滤光片，不能用眼睛直接看太阳。');
+    }else{
+      moon.setAttribute('cx',598);moonLab.setAttribute('x',598);moon.setAttribute('fill','#9C6455');
+      cone.setAttribute('d','M470 120 L598 108 L598 172 L470 160 Z');cone.setAttribute('opacity','.7');
+      spot.setAttribute('r',0);
+      const o=document.getElementById('ecOrder');if(o)o.textContent='太阳 → 地球 → 月亮';
+      const n=document.getElementById('ecNote');if(n)n.textContent='月食：地球挡在太阳和月亮中间，影子落在月亮上';
+      simFeedback('月食时，地球运行到太阳和月亮之间，地球的影子落在月亮上，月亮慢慢变暗，有时会变成暗红色。');
+    }
+    const b=document.getElementById('ecBtn');if(b)b.innerHTML=mode===0?ic('arrow')+' 切换到月食':ic('back')+' 切回日食';
+  };
+  window.ecNext=()=>{mode=1-mode;paint();if(mode===1)simDone()};
+  window.ecReset=()=>{mode=0;paint()};
+  paint();
+}
+/* 滑轮斜面：鼠标拖动把手，用力与距离实时联动 */
+function simSimpleMachine(st,ct){
+  st.className='sim-stage scene-machine';
+  let mode=0,t=0,dragging=false,dragStart=null;
+  const cfg=[
+    {title:'直接提升',pct:100,factor:1,step:'第 1 步：直接把重物提起来',note:'直接提重物要用完整的力'},
+    {title:'定滑轮',pct:100,factor:1,step:'第 2 步：把滑轮固定在高处',note:'不省力，但能改变用力方向'},
+    {title:'动滑轮',pct:50,factor:2,step:'第 3 步：把滑轮挂在重物上',note:'省一半力，要多拉一倍距离'},
+    {title:'斜面',pct:40,factor:2.3,step:'第 4 步：用木板搭一个斜面',note:'斜面省力，但要多走距离'}
+  ];
+  st.innerHTML=`<svg class="rb-svg" viewBox="0 0 640 280" preserveAspectRatio="xMidYMid meet">
+    <defs><marker id="maArrow" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#C9523E"/></marker></defs>
+    <path d="M20 234 H384" stroke="#C3D2E0" stroke-width="3"/>
+    <g id="maDiagram"></g>
+    <rect x="400" y="38" width="222" height="206" rx="14" fill="#FFFFFF" opacity=".92" stroke="#C8B79B" stroke-width="2"/>
+    <text id="maTitle" x="416" y="68" fill="#5A4A34" font-size="18" font-weight="900">直接提升</text>
+    <text x="416" y="94" fill="#4A5C70" font-size="12" font-weight="800">用力大小</text>
+    <text id="maPct" x="606" y="94" text-anchor="end" fill="#C9523E" font-size="13" font-weight="900">100%</text>
+    <rect x="416" y="102" width="140" height="13" rx="6.5" fill="#E4E9F0" stroke="#B8C4D2" stroke-width="1.5"/>
+    <rect id="maBar" x="416" y="102" width="140" height="13" rx="6.5" fill="#E8614F"/>
+    <text x="416" y="142" fill="#4A5C70" font-size="12" font-weight="800">重物升高</text>
+    <text id="maRise" x="606" y="142" text-anchor="end" fill="#3F7A5A" font-size="13" font-weight="900">0 cm</text>
+    <text x="416" y="166" fill="#4A5C70" font-size="12" font-weight="800">拉动距离</text>
+    <text id="maPull" x="606" y="166" text-anchor="end" fill="#3F7A5A" font-size="13" font-weight="900">0 cm</text>
+    <text id="maNote" x="416" y="194" fill="#4A5C70" font-size="11" font-weight="700"></text>
+    <text id="maStep" x="416" y="232" fill="#8A6A3E" font-size="11" font-weight="800">第 1 步：直接把重物提起来</text>
+  </svg>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="maBtn" onclick="maNext()">${ic('arrow')} 换一种方法</button><button class="btn btn-ghost" onclick="maReset()">${ic('refresh')} 重新开始</button>`;
+  const svg=st.querySelector('svg');
+  const el=id=>document.getElementById(id);
+  const handle=(x,y,tipX,tipY,tip)=>`<g data-handle="1" style="cursor:grab">${tip?`<text x="${tipX}" y="${tipY}" fill="#8A6A3E" font-size="11" font-weight="800">${tip}</text>`:''}<circle cx="${x}" cy="${y}" r="15" fill="#FFFFFF" stroke="#C9523E" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#C9523E" font-size="13" font-weight="900">拉</text></g>`;
+  const box=(x,y)=>`<rect x="${x}" y="${y}" width="52" height="42" rx="5" fill="#C98A55" stroke="#8A6A3E" stroke-width="2"/><text x="${x+26}" y="${y+27}" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">重物</text>`;
+  const drawScene=()=>{
+    const g=el('maDiagram');if(!g)return;
+    let h='';
+    if(mode===0){
+      const wy=200-88*t,hy=wy-40;
+      h=box(154,wy)+`<path d="M180 ${wy} V${hy+14}" stroke="#B08A55" stroke-width="3"/><path d="M180 ${hy-18} V${hy-50}" stroke="#C9523E" stroke-width="5" fill="none" marker-end="url(#maArrow)"/>`+handle(180,hy,224,120,'向上拖把手');
+    }else if(mode===1){
+      const wy=200-80*t,hy=114+80*t;
+      h=`<path d="M112 44 H248" stroke="#6E8FA8" stroke-width="6" stroke-linecap="round"/><path d="M180 44 V48" stroke="#6E8FA8" stroke-width="4"/><circle cx="180" cy="72" r="24" fill="#E8EEF5" stroke="#8A9BAC" stroke-width="6"/><circle cx="180" cy="72" r="5" fill="#8A9BAC"/><path d="M156 ${wy} V72 A24 24 0 0 1 204 72 V${hy}" fill="none" stroke="#B08A55" stroke-width="3.5"/>`+box(130,wy)+`<path d="M204 ${hy+18} V${hy+50}" stroke="#C9523E" stroke-width="5" fill="none" marker-end="url(#maArrow)"/>`+handle(204,hy,238,158,'向下拖把手');
+    }else if(mode===2){
+      const cy=160-60*t,hy=100-70*t,wy=cy+28;
+      h=`<path d="M120 44 H240" stroke="#6E8FA8" stroke-width="6" stroke-linecap="round"/><path d="M156 48 V${cy} A24 24 0 0 0 204 ${cy} V${hy}" fill="none" stroke="#B08A55" stroke-width="3.5"/><circle cx="180" cy="${cy}" r="24" fill="#E8EEF5" stroke="#8A9BAC" stroke-width="6"/><circle cx="180" cy="${cy}" r="5" fill="#8A9BAC"/><path d="M180 ${cy+24} V${wy}" stroke="#8A6A3E" stroke-width="4"/>`+box(154,wy)+`<path d="M204 ${hy-18} V${hy-50}" stroke="#C9523E" stroke-width="5" fill="none" marker-end="url(#maArrow)"/>`+handle(204,hy,250,66,'向上拖把手');
+    }else{
+      const x=100+200*t,y=200.4-(x-60)*132/270-18;
+      h=`<path d="M60 220 L330 88 L330 106 L60 238 Z" fill="#D9B98A" stroke="#B48A55" stroke-width="2.5"/><g transform="rotate(-26 ${x.toFixed(1)} ${y.toFixed(1)})"><rect x="${(x-17).toFixed(1)}" y="${(y-15).toFixed(1)}" width="34" height="30" rx="3" fill="#C98A55" stroke="#8A6A3E" stroke-width="2"/><text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">重物</text></g><path d="M${(x+46).toFixed(1)} ${(y-24).toFixed(1)} L${(x+86).toFixed(1)} ${(y-44).toFixed(1)}" stroke="#C9523E" stroke-width="5" fill="none" marker-end="url(#maArrow)"/>`+handle(x+26,y-26,60,52,'沿斜面拖上去');
+    }
+    g.innerHTML=h;
+  };
+  const update=()=>{
+    const c=cfg[mode];
+    const title=el('maTitle');if(title)title.textContent=c.title;
+    const pct=el('maPct');if(pct)pct.textContent=c.pct+'%';
+    const bar=el('maBar');if(bar)bar.setAttribute('width',(c.pct*1.4).toFixed(1));
+    const rise=el('maRise');if(rise)rise.textContent=Math.round(t*50)+' cm';
+    const pull=el('maPull');if(pull)pull.textContent=Math.round(t*50*c.factor)+' cm';
+    const note=el('maNote');if(note){note.textContent='';(c.note.match(/.{1,15}/g)||[]).forEach((line,i)=>{const ts=document.createElementNS('http://www.w3.org/2000/svg','tspan');ts.setAttribute('x',416);ts.setAttribute('dy',i?17:0);ts.textContent=line;note.appendChild(ts)})}
+    const step=el('maStep');if(step)step.textContent=c.step;
+    const btn=el('maBtn');if(btn){btn.disabled=mode>=3;btn.innerHTML=mode>=3?ic('check')+' 四种方法都看完了':ic('arrow')+' 换一种方法'}
+    drawScene();
+  };
+  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  svg.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('[data-handle]'))return;
+    dragging=true;dragStart={p:pt(e),t:t};
+    try{svg.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!dragging||!dragStart)return;
+    const p=pt(e);let d=0;
+    if(mode===0||mode===2)d=(dragStart.p.y-p.y)/88;
+    else if(mode===1)d=(p.y-dragStart.p.y)/88;
+    else d=(p.x-dragStart.p.x)/200;
+    t=Math.max(0,Math.min(1,dragStart.t+d));
+    update();
+  });
+  const end=()=>{
+    if(!dragging)return;
+    dragging=false;dragStart=null;
+    const c=cfg[mode];
+    simFeedback(`你拉了 ${Math.round(t*50*c.factor)} 厘米，重物升高 ${Math.round(t*50)} 厘米。${c.note}。`);
+  };
+  svg.addEventListener('pointerup',end);
+  svg.addEventListener('pointercancel',end);
+  window.__cleanupSim=()=>{dragging=false;dragStart=null};
+  window.maNext=()=>{mode=Math.min(mode+1,3);t=0;update();simFeedback(cfg[mode].note);if(mode>=3)simDone()};
+  window.maReset=()=>{t=0;update();simFeedback('回到起点，再拖一拖把手，看看用力有什么不一样。')};
+  update();
+  simFeedback('拖动橙色的「拉」把手，右边的数值会跟着变化。四种方法都试一遍，比较哪种更省力。');
+}
+
+</script>
+<script src="assets/orig-data.js?v=20261128r"></script>
+<script src="assets/integration.js?v=20261128r"></script>
+<script src="assets/forum.js?v=20261128r"></script>
+<script src="assets/enhance.js?v=20261128r"></script>
+<script src="assets/i18n.js?v=20261128r"></script>
+</body>
+</html>
