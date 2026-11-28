@@ -220,6 +220,25 @@ async function main() {
       title: '格物童趣 ， 小学科学实验与科普平台'
     });
 
+    const authErrorLayout = await evaluate(client, `(()=>{
+      showAuth('login');
+      authErr('测试错误提示');
+      const box=document.getElementById('authErr');
+      const icon=box.querySelector('svg');
+      const result={
+        errorHeight:Math.round(box.getBoundingClientRect().height),
+        iconWidth:Math.round(icon.getBoundingClientRect().width),
+        iconHeight:Math.round(icon.getBoundingClientRect().height),
+        text:box.querySelector('span').textContent
+      };
+      closeModal();
+      return result;
+    })()`);
+    assert.ok(authErrorLayout.errorHeight <= 60, JSON.stringify(authErrorLayout));
+    assert.ok(authErrorLayout.iconWidth >= 16 && authErrorLayout.iconWidth <= 20, JSON.stringify(authErrorLayout));
+    assert.ok(authErrorLayout.iconHeight >= 16 && authErrorLayout.iconHeight <= 20, JSON.stringify(authErrorLayout));
+    assert.equal(authErrorLayout.text, '测试错误提示');
+
     await evaluate(client, `(async()=>{
       showAuth('signup');
       document.getElementById('aName').value='本机测试';
