@@ -55,13 +55,26 @@ https://kids-science-lab-api-legacy.pages.dev
 
 ## 部署 GitHub Pages
 
-仓库已经包含 `.github/workflows/pages.yml`。
+静态页面通过自动生成的 `gh-pages` 分支发布。修改 `public` 文件夹后运行：
 
-1. 在 GitHub 创建仓库并上传整个项目。
-2. 打开 **Settings → Pages**。
-3. 在 **Build and deployment → Source** 中选择 **GitHub Actions**。
-4. 推送到 `main` 分支，或手动运行 `Deploy to GitHub Pages`。
-5. 打开生成的 `https://用户名.github.io/仓库名/`。
+```powershell
+npm run publish:pages
+```
+
+脚本会生成只包含站点文件的 `gh-pages` 分支，并把 GitHub Pages 配置为从该分支根目录构建。
+
+在 GitHub 后台也可以检查：
+
+1. 打开 **Settings → Pages**。
+2. **Source** 选择 **Deploy from a branch**。
+3. **Branch** 选择 `gh-pages`，目录选择 `/ (root)`。
+4. 访问 `https://用户名.github.io/仓库名/`。
+
+当前站点：
+
+```text
+https://hgjnv.github.io/wugetongqu/
+```
 
 页面会从 `public/assets/config.js` 读取共享账号接口地址。也可以用仓库变量覆盖：
 
