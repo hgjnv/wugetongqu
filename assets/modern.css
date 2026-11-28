@@ -17,7 +17,7 @@
   --sh:0 3px 16px rgba(28,48,72,.07);
   --sh-lg:0 10px 34px rgba(28,48,72,.11);
   --sh-xl:0 18px 48px rgba(28,48,72,.14);
-  --display:"NotoSansSite","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --display:"ZCOOLSite","NotoSansSite","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --brand:#10a8a0;
   --brand-2:#0b8d86;
   --brand-soft:#e6f5f3;
@@ -40,7 +40,7 @@ body{background:var(--paper)}
 /* ---------- 4. 顶部导航 ---------- */
 .topbar{background:rgba(255,255,255,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2);box-shadow:0 1px 0 rgba(28,48,72,.03)}
 .brand-mark{background:var(--brand);color:#fff;border:none;box-shadow:0 4px 12px var(--brand-soft);border-radius:13px}
-.brand-name{font-weight:700;letter-spacing:-.6px}
+.brand-name{font-weight:400;letter-spacing:-.6px}
 .brand-sub{color:var(--muted);letter-spacing:1.2px}
 .mainnav{background:#fff;border:1px solid var(--line-2);box-shadow:var(--sh)}
 .navpill{font-weight:700;color:var(--ink-soft)}
@@ -64,7 +64,7 @@ body{background:var(--paper)}
 .hero-cta:hover{transform:translateY(-3px);box-shadow:0 12px 26px var(--brand-soft)}
 
 /* ---------- 6. 区块标题 ---------- */
-.sec-title h2{color:var(--ink);font-weight:700;letter-spacing:-.8px}
+.sec-title h2{color:var(--ink);font-weight:400;letter-spacing:-.8px}
 .sec-title p{color:var(--muted);font-weight:700}
 .sec-mark{border:none;border-radius:5px;box-shadow:0 3px 8px var(--brand-soft);background:var(--brand)}
 .sec-ico{border:1px solid var(--line-2);background:#fff;box-shadow:var(--sh);color:var(--brand)}
