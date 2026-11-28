@@ -208,6 +208,12 @@ async function main() {
     await client.send('Network.enable');
     await client.send('Log.enable');
 
+    await client.send('Emulation.setDeviceMetricsOverride', {
+      width: 1200,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false
+    });
     await delay(800);
     const boot = await evaluate(client, `({
       api: typeof window.api === 'function',
@@ -220,18 +226,37 @@ async function main() {
       title: '格物童趣 ， 小学科学实验与科普平台'
     });
 
+    const desktopNav = await evaluate(client, `(()=>{
+      const main=document.getElementById('mainnav');
+      const mobile=document.getElementById('mobileNav');
+      return {
+        mainDisplay:getComputedStyle(main).display,
+        mobileDisplay:getComputedStyle(mobile).display
+      };
+    })()`);
+    assert.deepEqual(desktopNav, { mainDisplay: 'flex', mobileDisplay: 'none' });
+
+    await client.send('Emulation.setDeviceMetricsOverride', {
+      width: 800,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false
+    });
+    await delay(150);
     const mobileNav = await evaluate(client, `(()=>{
       const nav=document.getElementById('mobileNav');
       const rect=nav.getBoundingClientRect();
       return {
         display:getComputedStyle(nav).display,
         position:getComputedStyle(nav).position,
+        mainDisplay:getComputedStyle(document.getElementById('mainnav')).display,
         bottom:Math.round(innerHeight-rect.bottom),
         height:Math.round(rect.height)
       };
     })()`);
     assert.equal(mobileNav.display, 'flex');
     assert.equal(mobileNav.position, 'fixed');
+    assert.equal(mobileNav.mainDisplay, 'none');
     assert.ok(mobileNav.bottom >= 0 && mobileNav.bottom <= 2, JSON.stringify(mobileNav));
     assert.ok(mobileNav.height > 40, JSON.stringify(mobileNav));
 
