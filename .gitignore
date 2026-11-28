@@ -1,0 +1,11 @@
+data/
+node_modules/
+.wrangler/
+.wrangler-config/
+worker/.wrangler/
+*.log
+
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

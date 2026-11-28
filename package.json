@@ -1,0 +1,19 @@
+{
+  "name": "kids-science-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "奇趣科学乐园：小学科学实验与科普平台",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/server-api.test.js && node tests/static-api.test.js",
+    "test:browser": "node tests/browser-smoke.js",
+    "worker:login": "node scripts/wrangler.js login",
+    "worker:dev": "node scripts/wrangler.js dev --local --config worker/wrangler.toml",
+    "worker:db:init": "node scripts/wrangler.js d1 execute kids-science-lab --remote --file=worker/schema.sql --config worker/wrangler.toml",
+    "worker:deploy": "node scripts/wrangler.js deploy --config worker/wrangler.toml",
+    "worker:setup": "node scripts/deploy-worker.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
+}

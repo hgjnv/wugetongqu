@@ -1,0 +1,155 @@
+# 格物童趣 · GitHub Pages + Cloudflare 通用账号版
+
+最终结构：
+
+```text
+GitHub Pages
+  页面、脚本、图片、本地视频
+        ↓ HTTPS
+Cloudflare Pages Functions
+  登录、账号、头像、进度、论坛
+        ↓
+Cloudflare D1
+  公共账号数据库
+```
+
+GitHub Pages 负责静态页面，Cloudflare Pages Functions + D1 负责通用账号。不需要购买域名，Cloudflare 会提供免费的稳定地址：
+
+```text
+https://kids-science-lab-api-legacy.pages.dev
+```
+
+## 部署共享账号后端
+
+先安装依赖：
+
+```powershell
+npm install
+```
+
+登录 Cloudflare：
+
+```powershell
+npm run worker:login
+```
+
+浏览器会打开 Cloudflare 授权页面。授权完成后运行：
+
+```powershell
+npm run worker:setup
+```
+
+该命令会自动：
+
+1. 创建 `kids-science-lab` D1 数据库；
+2. 把数据库 ID 写入 `worker/wrangler.toml`；
+3. 创建用户、会话、帖子、回复和点赞表；
+4. 部署 Pages Functions 后端；
+5. 把 `pages.dev` 接口地址写入 `public/assets/config.js`。
+
+部署完成后，终端会显示类似：
+
+```text
+https://kids-science-lab-api-legacy.pages.dev
+```
+
+## 部署 GitHub Pages
+
+仓库已经包含 `.github/workflows/pages.yml`。
+
+1. 在 GitHub 创建仓库并上传整个项目。
+2. 打开 **Settings → Pages**。
+3. 在 **Build and deployment → Source** 中选择 **GitHub Actions**。
+4. 推送到 `main` 分支，或手动运行 `Deploy to GitHub Pages`。
+5. 打开生成的 `https://用户名.github.io/仓库名/`。
+
+页面会从 `public/assets/config.js` 读取共享账号接口地址。也可以用仓库变量覆盖：
+
+**Settings → Secrets and variables → Actions → Variables → New repository variable**
+
+```text
+名称：KSL_API_BASE
+值：https://kids-science-lab-api-legacy.pages.dev
+```
+
+如果设置了 `KSL_API_BASE`，部署时会自动覆盖 `config.js`；没有设置时使用仓库中已提交的地址。
+
+## 通用账号效果
+
+部署完成后：
+
+- 在任何设备打开 GitHub Pages 地址；
+- 注册同一个昵称，或者登录已有账号；
+- 星星、实验进度、徽章、观察记录、头像和论坛内容会从 Cloudflare D1 读取；
+- 论坛帖子、回复和点赞对所有访问者共享；
+- 不改 GitHub Pages 页面也能持续同步数据。
+
+游客仍可先体验，进度保存在当前浏览器；登录后，游客进度会带入一个还没有学习记录的账号。
+
+## 安全和数据位置
+
+- 密码使用随机盐和 PBKDF2-SHA256 哈希，不保存明文；
+- 登录令牌在数据库中只保存 SHA-256 哈希；
+- 浏览器通过 `X-KSL-Token` 访问接口；
+- GitHub 仓库不会包含 Cloudflare 登录凭证；
+- 通用账号数据存放在 Cloudflare D1，不再存放在电脑的 `data` 文件夹。
+
+默认 CORS 配置允许任何来源调用共享账号接口：
+
+```toml
+[vars]
+ALLOWED_ORIGINS = "*"
+```
+
+拿到最终的 GitHub Pages 地址后，可以把这里改成：
+
+```toml
+[vars]
+ALLOWED_ORIGINS = "https://你的用户名.github.io"
+```
+
+然后重新运行：
+
+```powershell
+npm run worker:deploy
+```
+
+## 本机服务模式
+
+仍可双击 **启动科学乐园.cmd**，或运行：
+
+```powershell
+npm start
+```
+
+通过 `http://127.0.0.1:3000` 使用。此模式不使用 Cloudflare，数据保存在：
+
+```text
+D:\kids-science-lab\data\
+```
+
+如果你把 `config.js` 中的 `apiBase` 留空，本机 3000 端口会自动使用 Node 服务；GitHub Pages 会回退到浏览器本地模式。要让 GitHub Pages 使用通用账号，必须保留 `pages.dev` 接口地址。
+
+## 本地课程视频
+
+课程封面位于 `public\assets\videos\`。播放器只读取本地文件，不请求 B 站或外部视频服务。
+
+将视频与封面同名放置即可：
+
+```text
+public\assets\videos\u01_air.mp4
+public\assets\videos\u02_water.webm
+```
+
+缺视频时只显示本机文件提示，其他功能不受影响。大视频会增加 GitHub 仓库和 Pages 流量，视频较多时建议后续改放到 Cloudflare R2。
+
+## 验证
+
+```powershell
+npm test
+npm run test:browser
+```
+
+`npm test` 验证 Node 本机服务、GitHub Pages 浏览器回退和静态接口；`npm run test:browser` 使用本机 Edge/Chrome 验证两种前端运行模式和本地视频播放器。
+
+共享账号 API 已通过本地 D1 和公网健康检查，包括注册、登录、头像、跨设备进度、帖子、回复和点赞。项目使用 `pages.dev`，因为当前网络会错误解析 `workers.dev`。

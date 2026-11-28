@@ -1,0 +1,11 @@
+name = "kids-science-lab-api"
+main = "src/index.mjs"
+compatibility_date = "2026-11-28"
+
+[vars]
+ALLOWED_ORIGINS = "*"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kids-science-lab"
+database_id = "541991a6-12ed-4314-809c-d427dd79644e"
