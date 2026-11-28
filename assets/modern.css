@@ -554,7 +554,7 @@ html[lang="en"] .set-theme b{font-size:9.5px}
 }
 
 /* ---------- 23. 竖屏底栏：三主卡片 + 更多折叠 ---------- */
-.mobile-nav{position:relative}
+.mobile-nav{position:fixed;bottom:0;left:0;right:0;z-index:70}
 .mobile-nav .nav-more{position:relative}
 .mobile-nav .nav-more.active svg{color:var(--brand)}
 .more-sheet{
