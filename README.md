@@ -4,7 +4,7 @@
 
 ```text
 GitHub Pages
-  页面、脚本、图片、本地视频
+  页面、脚本、图片
         ↓ HTTPS
 Cloudflare Pages Functions
   登录、账号、头像、进度、论坛
@@ -143,18 +143,11 @@ D:\kids-science-lab\data\
 
 如果你把 `config.js` 中的 `apiBase` 留空，本机 3000 端口会自动使用 Node 服务；GitHub Pages 会回退到浏览器本地模式。要让 GitHub Pages 使用通用账号，必须保留 `pages.dev` 接口地址。
 
-## 本地课程视频
+## 课程视频
 
-课程封面位于 `public\assets\videos\`。播放器只读取本地文件，不请求 B 站或外部视频服务。
+课程使用哔哩哔哩官方播放器。页面打开时不会加载视频，只有用户点击“播放视频”后才连接 B 站；也可以点击“去B站看”打开原视频页面。
 
-将视频与封面同名放置即可：
-
-```text
-public\assets\videos\u01_air.mp4
-public\assets\videos\u02_water.webm
-```
-
-缺视频时只显示本机文件提示，其他功能不受影响。大视频会增加 GitHub 仓库和 Pages 流量，视频较多时建议后续改放到 Cloudflare R2。
+播放器和原视频地址依赖哔哩哔哩服务，访问者需要能够连接相应视频服务。
 
 ## 验证
 
@@ -163,6 +156,6 @@ npm test
 npm run test:browser
 ```
 
-`npm test` 验证 Node 本机服务、GitHub Pages 浏览器回退和静态接口；`npm run test:browser` 使用本机 Edge/Chrome 验证两种前端运行模式和本地视频播放器。
+`npm test` 验证 Node 本机服务、GitHub Pages 浏览器回退和静态接口；`npm run test:browser` 使用本机 Edge/Chrome 验证本机、GitHub Pages 和公共账号模式。
 
 共享账号 API 已通过本地 D1 和公网健康检查，包括注册、登录、头像、跨设备进度、帖子、回复和点赞。项目使用 `pages.dev`，因为当前网络会错误解析 `workers.dev`。

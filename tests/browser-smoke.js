@@ -279,19 +279,17 @@ async function main() {
       host.id='frame-browser-smoke';
       host.innerHTML='<img class="vid-cover" src="assets/videos/u01_air.jpg">';
       document.body.appendChild(host);
-      playVideo('browser-smoke','u01_air');
+      playVideo('browser-smoke','BV1i8411F7XV');
       const result={
         iframe:!!host.querySelector('iframe'),
-        video:!!host.querySelector('video'),
-        source:host.querySelector('source')?.getAttribute('src')||''
+        source:host.querySelector('iframe')?.getAttribute('src')||''
       };
       host.remove();
       return result;
     })()`);
     assert.deepEqual(video, {
-      iframe: false,
-      video: true,
-      source: 'assets/videos/u01_air.mp4'
+      iframe: true,
+      source: 'https://player.bilibili.com/player.html?bvid=BV1i8411F7XV&page=1&high_quality=1&danmaku=0&autoplay=1'
     });
 
     const serverPostsBeforeStatic = await fetch(server.base + '/api/posts').then((response) => response.json());

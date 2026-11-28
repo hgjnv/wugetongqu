@@ -150,8 +150,7 @@ async function main() {
 
     const integration = await fetch(server.base + '/assets/integration.js');
     const integrationText = await integration.text();
-    assert.match(integrationText, /assets\/videos\/\$\{pic\}\.mp4/);
-    assert.doesNotMatch(integrationText, /bilibili|iframe src="https?:/i);
+    assert.match(integrationText, /player\.bilibili\.com\/player\.html/);
 
     const loggedOut = await json(server.base, '/api/logout', {
       method: 'POST',

@@ -250,17 +250,17 @@ function viewStudy(app){
         <div class="vid-panel" id="vid-${uid}" style="display:none">
           <div class="vid-frame" id="frame-${uid}">
             <img class="vid-cover" src="assets/videos/${vid.pic}.jpg" alt="${vid.title}">
-            <button class="vid-play" onclick="playVideo('${uid}','${vid.pic}')">${ic('play')} <span>播放视频</span></button>
+            <button class="vid-play" onclick="playVideo('${uid}','${vid.bv}')">${ic('play')} <span>播放视频</span></button>
           </div>
           <div class="vid-meta"><span>${ic('user')} ${vid.up}</span><span>${ic('clock')||''} ${vid.dur}</span>
-            <span>${ic('check')} 本机离线课程</span></div>
-          <div class="vid-try">${ic('flask')} <b>看完自己动手试一试</b>：用家里的安全材料，照着实验步骤做一遍，把你的发现写到「观察记录」里。</div>
+            <a href="https://www.bilibili.com/video/${vid.bv}/" target="_blank" rel="noopener">${ic('arrow')} 去B站看</a></div>
+          <div class="vid-try">${ic('flask')} <b>看完自己动手试一试</b>：用家里的安全材料，照着视频做一遍，把你的发现写到「观察记录」里。</div>
         </div>
       </div>`:''}
       ${linked.length?`<div class="unit-exps">${linked.map(e=>`<button class="mini-cta" onclick="openExp('${e.id}')">${ic(e.icon)} ${e.name} ${ic('arrow')}</button>`).join('')}</div>`:''}
     </div>`;
   });
-  s+=`<div class="footer">课程依据义务教育小学科学课程标准（2022版）整理。视频封面已随项目保存在本机；本地视频文件存在时会直接离线播放。</div></div>`;
+  s+=`<div class="footer">教学视频来自哔哩哔哩公开课程，点击播放后才会连接视频服务；课程内容依据义务教育小学科学课程标准（2022版）整理。</div></div>`;
   app.innerHTML=s;
 }
 function toggleVideo(uid){
@@ -272,31 +272,10 @@ function toggleVideo(uid){
     if(btn)btn.classList.add('open');
   }else{el.style.display='none';if(btn)btn.classList.remove('open')}
 }
-function playVideo(uid,pic){
+function playVideo(uid,bv){
   const frame=document.getElementById('frame-'+uid);
-  if(!frame||frame.querySelector('video'))return;
-  frame.innerHTML=`<video controls playsinline preload="metadata" poster="assets/videos/${pic}.jpg">
-    <source src="assets/videos/${pic}.mp4" type="video/mp4">
-    <source src="assets/videos/${pic}.webm" type="video/webm">
-    当前浏览器无法播放这个本地视频。
-  </video>
-  <div class="vid-offline" hidden>${ic('info')}<b>本地视频文件尚未放入</b><span>把 ${pic}.mp4 放进 assets/videos 文件夹后，刷新页面即可离线播放。</span></div>`;
-  const video=frame.querySelector('video');
-  if(!video)return;
-  const sources=video.querySelectorAll('source');
-  let sourceErrors=0;
-  sources.forEach(source=>source.addEventListener('error',()=>{
-    sourceErrors++;
-    if(sourceErrors!==sources.length)return;
-    video.hidden=true;
-    const offline=frame.querySelector('.vid-offline');
-    if(offline)offline.hidden=false;
-  }));
-  video.addEventListener('error',()=>{
-    video.hidden=true;
-    const offline=frame.querySelector('.vid-offline');
-    if(offline)offline.hidden=false;
-  });
+  if(!frame||frame.querySelector('iframe'))return;
+  frame.innerHTML=`<iframe src="https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bv)}&page=1&high_quality=1&danmaku=0&autoplay=1" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; fullscreen"></iframe>`;
 }
 function setStudyGrade(g){studyGrade=g;viewStudy(document.getElementById('app'))}
 
