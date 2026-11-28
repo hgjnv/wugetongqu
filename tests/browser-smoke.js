@@ -228,21 +228,24 @@ async function main() {
 
     const fontFamilies = await evaluate(client, `(async()=>{
       await document.fonts.load('700 16px NotoSansSite');
+      await document.fonts.load('400 16px ZCOOLSite');
       return {
       body:getComputedStyle(document.body).fontFamily,
       heading:getComputedStyle(document.querySelector('#app h1, #app h2, #app h3')).fontFamily,
       button:getComputedStyle(document.querySelector('button')).fontFamily,
       headingWeight:getComputedStyle(document.querySelector('#app h1, #app h2, #app h3')).fontWeight,
       heroWeight:getComputedStyle(document.querySelector('.hero h1')).fontWeight,
-      loaded:document.fonts.check('700 16px NotoSansSite')
+      bodyLoaded:document.fonts.check('700 16px NotoSansSite'),
+      displayLoaded:document.fonts.check('400 16px ZCOOLSite')
       };
     })()`);
     assert.match(fontFamilies.body, /NotoSansSite/);
-    assert.match(fontFamilies.heading, /NotoSansSite/);
+    assert.match(fontFamilies.heading, /ZCOOLSite/);
     assert.match(fontFamilies.button, /NotoSansSite/);
-    assert.equal(fontFamilies.headingWeight, '700');
-    assert.equal(fontFamilies.heroWeight, '700');
-    assert.equal(fontFamilies.loaded, true);
+    assert.equal(fontFamilies.headingWeight, '400');
+    assert.equal(fontFamilies.heroWeight, '400');
+    assert.equal(fontFamilies.bodyLoaded, true);
+    assert.equal(fontFamilies.displayLoaded, true);
 
     const desktopNav = await evaluate(client, `(()=>{
       const main=document.getElementById('mainnav');
