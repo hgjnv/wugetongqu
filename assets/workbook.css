@@ -20,7 +20,7 @@
   --sh-xl:11px 11px 0 rgba(26,26,26,.14);
   --r-sm:16px; --r:24px; --r-lg:30px; --r-xl:38px;
   --display:"MaoKen","PingFang SC","Microsoft YaHei",sans-serif;
-  --body:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --body:"MaoKen","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea,a{-webkit-tap-highlight-color:transparent}
