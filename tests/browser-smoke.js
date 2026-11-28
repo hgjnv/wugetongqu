@@ -226,6 +226,15 @@ async function main() {
       title: '格物童趣 ， 小学科学实验与科普平台'
     });
 
+    const fontFamilies = await evaluate(client, `({
+      body:getComputedStyle(document.body).fontFamily,
+      heading:getComputedStyle(document.querySelector('#app h1, #app h2, #app h3')).fontFamily,
+      button:getComputedStyle(document.querySelector('button')).fontFamily
+    })`);
+    assert.match(fontFamilies.body, /MaoKen/);
+    assert.match(fontFamilies.heading, /MaoKen/);
+    assert.match(fontFamilies.button, /MaoKen/);
+
     const desktopNav = await evaluate(client, `(()=>{
       const main=document.getElementById('mainnav');
       const mobile=document.getElementById('mobileNav');
