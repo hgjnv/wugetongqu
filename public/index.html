@@ -10,8 +10,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <title>格物童趣 ， 小学科学实验与科普平台</title>
-<link rel="stylesheet" href="assets/workbook.css?v=20261128v">
-<link rel="stylesheet" href="assets/modern.css?v=20261128v">
+<link rel="stylesheet" href="assets/workbook.css?v=20261128w">
+<link rel="stylesheet" href="assets/modern.css?v=20261128w">
 </head>
 <body>
 <header class="topbar">
@@ -680,7 +680,7 @@ function navItems(){return NAV.slice()}
 const NAV_SHORT={home:'首页',study:'课程',lab:'实验',articles:'科普',games:'游戏',tasks:'任务',me:'成长'};
 function renderNav(){
   const list=navItems();
-  document.getElementById('mainnav').innerHTML=list.map(n=>`<button class="navpill ${currentPage===n.id?'active':''}" onclick="go('${n.id}')">${ic(n.icon)}${n.name}</button>`).join('');
+  document.getElementById('mainnav').innerHTML=list.map(n=>`<button class="navpill nav-${n.id} ${currentPage===n.id?'active':''}" title="${n.name}" onclick="go('${n.id}')">${ic(n.icon)}<span>${n.name}</span></button>`).join('');
   /* 竖屏底栏只放三个主卡片，其余收进「更多」折叠面板 */
   const MAIN=['home','lab','forum'];
   const mainList=list.filter(n=>MAIN.includes(n.id));

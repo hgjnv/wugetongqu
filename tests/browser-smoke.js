@@ -237,6 +237,32 @@ async function main() {
     assert.deepEqual(desktopNav, { mainDisplay: 'flex', mobileDisplay: 'none' });
 
     await client.send('Emulation.setDeviceMetricsOverride', {
+      width: 1000,
+      height: 800,
+      deviceScaleFactor: 1,
+      mobile: false
+    });
+    await delay(150);
+    const compactDesktopNav = await evaluate(client, `(()=>{
+      const main=document.getElementById('mainnav');
+      const label=main.querySelector('.navpill span');
+      return {
+        mainDisplay:getComputedStyle(main).display,
+        mobileDisplay:getComputedStyle(document.getElementById('mobileNav')).display,
+        labelDisplay:getComputedStyle(label).display,
+        pageWidth:document.documentElement.scrollWidth,
+        viewportWidth:innerWidth
+      };
+    })()`);
+    assert.equal(compactDesktopNav.mainDisplay, 'flex');
+    assert.equal(compactDesktopNav.mobileDisplay, 'none');
+    assert.equal(compactDesktopNav.labelDisplay, 'none');
+    assert.ok(
+      compactDesktopNav.pageWidth <= compactDesktopNav.viewportWidth + 1,
+      JSON.stringify(compactDesktopNav)
+    );
+
+    await client.send('Emulation.setDeviceMetricsOverride', {
       width: 800,
       height: 800,
       deviceScaleFactor: 1,
