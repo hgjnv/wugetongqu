@@ -7,7 +7,7 @@
     "start": "node server.js",
     "test": "node tests/server-api.test.js && node tests/static-api.test.js",
     "test:browser": "node tests/browser-smoke.js",
-    "publish:pages": "node scripts/publish-pages.js",
+    "publish:pages": "node --use-system-ca scripts/publish-pages.js",
     "worker:login": "node scripts/wrangler.js login",
     "worker:dev": "node scripts/wrangler.js dev --local --config worker/wrangler.toml",
     "worker:db:init": "node scripts/wrangler.js d1 execute kids-science-lab --remote --file=worker/schema.sql --config worker/wrangler.toml",
