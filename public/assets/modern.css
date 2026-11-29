@@ -171,16 +171,37 @@ body{background:var(--paper)}
 .outfit-deco::after{position:absolute;right:-7px;top:-10px;font-size:18px;line-height:1;font-style:normal;filter:drop-shadow(0 1px 0 #fff)}
 .outfit-star{box-shadow:0 0 0 3px #ffd75e,0 0 16px rgba(255,196,0,.55)}
 .outfit-star .outfit-deco::after{content:'★';color:#f2b900;animation:outfitPulse 1.8s ease-in-out infinite}
+.outfit-bubble{box-shadow:0 0 0 3px #8bdff1,0 0 0 6px rgba(117,201,234,.28),0 0 18px rgba(73,181,220,.38)}
+.outfit-bubble .outfit-deco::after{content:'○';color:#48b7dd;animation:outfitPulse 2.2s ease-in-out infinite}
+.outfit-bubble .outfit-deco::before{content:'';position:absolute;right:5px;bottom:5px;width:10px;height:10px;border:2px solid rgba(122,220,245,.9);border-radius:50%}
 .outfit-rainbow{box-shadow:0 0 0 2px #ff8093,0 0 0 4px #ffd166,0 0 0 6px #76d994}
 .outfit-rainbow .outfit-deco::after{content:'✦';color:#a26df0}
+.outfit-moon{box-shadow:0 0 0 3px #c5c9ff,0 0 0 6px rgba(139,148,236,.28),0 0 18px rgba(112,126,220,.38)}
+.outfit-moon .outfit-deco::after{content:'🌙';font-size:16px}
 .outfit-flower{box-shadow:0 0 0 3px #ffc4d6,0 0 14px rgba(239,105,151,.3)}
 .outfit-flower .outfit-deco::after{content:'✿';color:#ef6997}
+.outfit-flame{box-shadow:0 0 0 3px #ffb04f,0 0 0 6px rgba(255,101,61,.25),0 0 19px rgba(255,99,0,.45)}
+.outfit-flame .outfit-deco::after{content:'🔥';font-size:17px;animation:outfitPulse 1.4s ease-in-out infinite}
 .outfit-space{box-shadow:0 0 0 3px #263b6d,0 0 0 6px #91a9ff,0 0 18px rgba(63,91,180,.45)}
 .outfit-space .outfit-deco::after{content:'🪐';font-size:17px}
+.outfit-rocket{box-shadow:0 0 0 3px #ff7f6e,0 0 0 6px #ffd36b,0 0 20px rgba(255,103,74,.42)}
+.outfit-rocket .outfit-deco::after{content:'🚀';font-size:16px}
+.outfit-dino{box-shadow:0 0 0 3px #79c986,0 0 0 6px rgba(100,182,110,.26),0 0 18px rgba(60,150,76,.32)}
+.outfit-dino .outfit-deco::after{content:'🦖';font-size:16px}
 .outfit-lightning{box-shadow:0 0 0 3px #ffe063,0 0 18px rgba(68,139,255,.55)}
 .outfit-lightning .outfit-deco::after{content:'⚡';color:#246de0}
+.outfit-robot{box-shadow:0 0 0 3px #a8bccb,0 0 0 6px #dce9f2,inset 0 0 0 1px #6f8797}
+.outfit-robot .outfit-deco::after{content:'🤖';font-size:16px}
 .outfit-crown{box-shadow:0 0 0 3px #f0c84a,0 0 20px rgba(240,181,0,.5)}
 .outfit-crown .outfit-deco::after{content:'♛';top:-14px;color:#d99c00}
+.outfit-comet{box-shadow:0 0 0 2px #8f7cff,0 0 0 5px #72d7ff,0 8px 20px rgba(98,104,224,.42)}
+.outfit-comet .outfit-deco::after{content:'☄';color:#6e5be6;font-size:18px}
+.outfit-microscope{box-shadow:0 0 0 3px #54b9b0,0 0 0 6px rgba(84,185,176,.24),0 0 18px rgba(32,142,132,.34)}
+.outfit-microscope .outfit-deco::after{content:'🔬';font-size:16px}
+.outfit-planet{box-shadow:0 0 0 2px #57a7df,0 0 0 5px #83d89c,0 0 0 8px rgba(80,170,220,.2)}
+.outfit-planet .outfit-deco::after{content:'🌍';font-size:16px}
+.outfit-galaxy{box-shadow:0 0 0 2px #5a459c,0 0 0 5px #9a78e8,0 0 0 8px #5bc8de,0 0 22px rgba(105,73,195,.52)}
+.outfit-galaxy .outfit-deco::after{content:'🌌';font-size:16px;animation:outfitPulse 2.4s ease-in-out infinite}
 .uc-av .outfit-deco::after{right:-5px;top:-6px;font-size:10px}
 .acct-big .outfit-deco::after{font-size:16px}
 .avatar .outfit-deco::after{right:-8px;top:-13px;font-size:21px}

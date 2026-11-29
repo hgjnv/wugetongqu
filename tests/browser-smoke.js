@@ -365,7 +365,7 @@ async function main() {
       active: 'star',
       owned: true,
       synced: 'star',
-      cards: 7,
+      cards: 17,
       avatar: true
     });
 
