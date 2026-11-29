@@ -32,6 +32,157 @@ const OUTFITS=[
   {id:'planet',name:'行星轨道',desc:'让地球绕着你转一圈',price:180,mark:'🌍'},
   {id:'galaxy',name:'银河领航',desc:'收藏一整片闪亮星河',price:200,mark:'🌌'}
 ];
+const PETS=[
+  {id:'mochi',name:'糯米团',kind:'仓鼠助手',emoji:'🐹',price:0,color:'#ffe1a8',desc:'喜欢把实验材料整整齐齐收好'},
+  {id:'fox',name:'火火狐',kind:'灵感侦探',emoji:'🦊',price:30,color:'#ffb38c',desc:'总能发现别人忽略的小线索'},
+  {id:'penguin',name:'冰冰企鹅',kind:'低温观察员',emoji:'🐧',price:45,color:'#c7e8ff',desc:'陪你研究冰块、水和温度'},
+  {id:'panda',name:'竹子熊',kind:'耐心记录员',emoji:'🐼',price:60,color:'#d7efc7',desc:'提醒你每次实验都要认真记录'},
+  {id:'dino',name:'豆豆龙',kind:'远古研究员',emoji:'🦖',price:90,color:'#bde7ae',desc:'对化石、火山和地球历史特别好奇'},
+  {id:'robot',name:'比特',kind:'计算小助手',emoji:'🤖',price:120,color:'#c9d9e8',desc:'擅长数数、比较和整理观察数据'},
+  {id:'rabbit',name:'月月兔',kind:'夜空陪伴员',emoji:'🐰',price:150,color:'#ddd2ff',desc:'喜欢陪你观察月相和星空'},
+  {id:'dragon',name:'星火龙',kind:'银河探险家',emoji:'🐉',price:220,color:'#d8c2ff',desc:'传说会守护最勇敢的小科学家'}
+];
+const PET_COST={feed:2,play:3};
+const PET_LEVEL_EXP=40;
+function petFind(id){return PETS.find(x=>x.id===id)||null}
+function petOwned(id){
+  if(id==='mochi')return true;
+  return Array.isArray(S.ownedPets)&&S.ownedPets.includes(id);
+}
+function activePet(){
+  const id=S.petActive||'none';
+  return id!=='none'&&petOwned(id)?id:'none';
+}
+function newPetData(){
+  return {hunger:80,happiness:80,exp:0,lastCare:Date.now()};
+}
+function petDataFor(id){
+  if(!S.petData||typeof S.petData!=='object')S.petData={};
+  if(!S.petData[id])S.petData[id]=newPetData();
+  const p=S.petData[id];
+  p.hunger=Math.max(0,Math.min(100,Number(p.hunger)||0));
+  p.happiness=Math.max(0,Math.min(100,Number(p.happiness)||0));
+  p.exp=Math.max(0,Number(p.exp)||0);
+  return p;
+}
+function decayedPet(id){
+  const p=petDataFor(id);
+  const periods=Math.max(0,Math.floor((Date.now()-(Number(p.lastCare)||Date.now()))/(6*60*60*1000)));
+  return {
+    ...p,
+    hunger:Math.max(0,p.hunger-periods*4),
+    happiness:Math.max(0,p.happiness-periods*3)
+  };
+}
+function petLevel(exp){return Math.floor(exp/PET_LEVEL_EXP)+1}
+function petMood(p){
+  const value=(p.hunger+p.happiness)/2;
+  return value>=75?'元气满满':value>=45?'开心陪伴':'想和你玩';
+}
+function petActionEffect(){
+  const host=document.getElementById('petCompanion');
+  if(!host)return;
+  host.classList.remove('care-bounce');
+  void host.offsetWidth;
+  host.classList.add('care-bounce');
+  setTimeout(()=>host.classList.remove('care-bounce'),700);
+}
+function selectPet(id){
+  const pet=petFind(id);
+  if(!pet)return;
+  if(petOwned(id)){
+    if(activePet()===id){toast('正在陪伴你的是「'+pet.name+'」');return}
+    S.petActive=id;
+    S.petData=Object.assign({},S.petData,{[id]:decayedPet(id)});
+    save();renderPetCompanion();toast('「'+pet.name+'」来陪你探索啦');
+    viewMe(document.getElementById('app'));
+    return;
+  }
+  if((S.stars||0)<pet.price){
+    toast('还差 '+(pet.price-(S.stars||0))+' 颗星星才能领养「'+pet.name+'」');
+    return;
+  }
+  if(!confirm('用 '+pet.price+' 颗星星领养「'+pet.name+'」吗？'))return;
+  S.stars-=pet.price;
+  S.ownedPets=Array.isArray(S.ownedPets)?S.ownedPets.slice():[];
+  if(!S.ownedPets.includes(id))S.ownedPets.push(id);
+  if(!S.petData||typeof S.petData!=='object')S.petData={};
+  S.petData[id]=newPetData();
+  S.petActive=id;
+  save();updateStars();renderPetCompanion();confetti();
+  toast('领养成功，「'+pet.name+'」会陪你一起做实验');
+  viewMe(document.getElementById('app'));
+}
+function careForPet(kind){
+  const id=activePet();
+  const pet=petFind(id);
+  if(!pet){toast('先去领养一只科学宠物吧');openPetCenter();return}
+  const cost=PET_COST[kind]||0;
+  if((S.stars||0)<cost){toast('还需要 '+cost+' 颗星星才能继续照顾宠物');return}
+  const p=decayedPet(id);
+  if(kind==='feed'){
+    p.hunger=Math.min(100,p.hunger+28);
+    p.happiness=Math.min(100,p.happiness+4);
+    p.exp+=8;
+  }else if(kind==='play'){
+    p.happiness=Math.min(100,p.happiness+28);
+    p.hunger=Math.max(0,p.hunger-3);
+    p.exp+=10;
+  }
+  p.lastCare=Date.now();
+  S.petData[id]=p;
+  S.stars-=cost;
+  save();updateStars();renderPetCompanion();petActionEffect();
+  toast(kind==='feed'?'吃饱啦，经验 +8':'玩得真开心，经验 +10');
+  viewMe(document.getElementById('app'));
+}
+function feedPet(){careForPet('feed')}
+function playWithPet(){careForPet('play')}
+function openPetCenter(){
+  if(currentPage!=='me')go('me');
+  setTimeout(()=>{
+    const el=document.getElementById('petCenter');
+    if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  },80);
+}
+function renderPetCompanion(){
+  const host=document.getElementById('petCompanion');
+  if(!host)return;
+  const id=activePet();
+  const pet=petFind(id);
+  if(!pet){host.hidden=true;host.innerHTML='';return}
+  const p=decayedPet(id),lv=petLevel(p.exp);
+  host.hidden=false;
+  host.title='打开科学宠物中心';
+  host.innerHTML=`<span class="pet-companion-avatar">${pet.emoji}</span><span class="pet-companion-copy"><b>${pet.name}</b><small>Lv.${lv} · ${petMood(p)}</small></span><span class="pet-companion-arrow">${ic('arrow')}</span>`;
+}
+function petCenterHTML(){
+  const id=activePet(),pet=petFind(id);
+  let hero='';
+  if(pet){
+    const p=decayedPet(id),lv=petLevel(p.exp),inLevel=p.exp%PET_LEVEL_EXP;
+    hero=`<div class="pet-hero" style="--pet-color:${pet.color}">
+      <div class="pet-portrait"><span>${pet.emoji}</span><i>${petMood(p)}</i></div>
+      <div class="pet-current-info"><div class="pet-name-line"><h3>${pet.name}</h3><span>Lv.${lv}</span></div><p>${pet.kind} · ${pet.desc}</p>
+        <div class="pet-stat"><span>饱腹</span><i><b style="width:${p.hunger}%"></b></i><em>${p.hunger}</em></div>
+        <div class="pet-stat"><span>开心</span><i><b style="width:${p.happiness}%"></b></i><em>${p.happiness}</em></div>
+        <div class="pet-level-bar"><span>升级进度</span><i><b style="width:${Math.round(inLevel/PET_LEVEL_EXP*100)}%"></b></i><em>${inLevel}/${PET_LEVEL_EXP}</em></div>
+      </div>
+      <div class="pet-actions"><button onclick="feedPet()">${ic('sparkle')}<span>喂食<small>${PET_COST.feed}★</small></span></button><button onclick="playWithPet()">${ic('game')}<span>玩耍<small>${PET_COST.play}★</small></span></button></div>
+    </div>`;
+  }else{
+    hero='<div class="pet-empty-first">'+ic('sparkle')+'<div><b>领养第一只科学宠物</b><span>糯米团可以免费领养，陪你一起探索科学。</span></div></div>';
+  }
+  return `<div class="section pet-center" id="petCenter"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#ffe4a3">${ic('heart')}</div><div><h2>科学宠物</h2><p>领养伙伴、喂食和玩耍，让它陪你一起成长</p></div></div><span class="shop-balance">${ic('star')} ${S.stars} 星</span></div>
+    ${hero}
+    <div class="pet-grid">${PETS.map(petItem=>{const owned=petOwned(petItem.id),on=id===petItem.id,short=!owned&&S.stars<petItem.price;return`<button type="button" class="pet-card ${on?'active':''} ${owned?'owned':''} ${short?'short':''}" onclick="selectPet('${petItem.id}')">
+      <span class="pet-card-tag">${on?'陪伴中':owned?'已领养':'待领养'}</span>
+      <span class="pet-card-emoji" style="background:${petItem.color}">${petItem.emoji}</span>
+      <b>${petItem.name}</b><small>${petItem.kind}</small><em>${owned?(on?'正在陪伴':'点击切换'):petItem.price+' ★ 领养'}</em>
+    </button>`}).join('')}</div>
+    <div class="outfit-tip">${ic('info')} 每只宠物可以独立成长；喂食和玩耍会消耗少量星星，宠物收藏与等级会随账号同步。</div>
+  </div>`;
+}
 function outfitOwned(id){
   return id==='none'||(Array.isArray(S.ownedOutfits)&&S.ownedOutfits.includes(id));
 }
@@ -157,6 +308,7 @@ function setProfileName(){
 function renderPage(app,html){
   app.innerHTML=`<div class="page">${html}</div>`;
   renderNav();window.scrollTo({top:0,behavior:'instant'});
+  renderPetCompanion();
 }
 
 /* ---------- 5. 我的成长：名字、时间、作者、可删除 ---------- */
@@ -180,6 +332,7 @@ viewMe=function(app){
      </button>`}).join('')}</div>
      <div class="outfit-tip">${ic('info')} 装扮购买后会永久保留，换设备登录同一账号也能继续使用。</div>
    </div>
+   ${petCenterHTML()}
    <div class="section" style="margin-top:22px"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:var(--brand-soft)">${ic('sparkle')}</div><div><h2>主题工坊</h2><p>完成更多实验，解锁新装扮</p></div></div></div>
      <div class="panel panel-pad">
        <div class="theme-grid">${THEMES.map(t=>{const un=themeUnlocked(t),on=(S.theme||'fresh')===t.id;return`<div class="theme-card ${on?'active':''} ${un?'':'locked'}" onclick="setTheme('${t.id}')">
@@ -218,10 +371,12 @@ window.KSL_setThemeQuiet=setThemeQuiet;
 window.KSL_themes=()=>THEMES.map(t=>({id:t.id,name:t.name,need:t.need,unlocked:themeUnlocked(t),active:(S.theme||'fresh')===t.id,c1:t.c1,c2:t.c2,c3:t.c3}));
 window.KSL_activeOutfit=activeOutfit;
 window.chooseOutfit=chooseOutfit;
-Object.assign(window,{asNote,noteList,saveNote,deleteNote,setProfileName,setTheme,applyTheme,THEMES,OUTFITS});
+window.renderPetCompanion=renderPetCompanion;
+Object.assign(window,{asNote,noteList,saveNote,deleteNote,setProfileName,setTheme,applyTheme,THEMES,OUTFITS,PETS,selectPet,feedPet,playWithPet,openPetCenter,petLevel,petMood});
 
 /* ---------- 10. 启动 ---------- */
 applyTheme();
+renderPetCompanion();
 renderNav();
 if(currentPage!=='home')go('home');
 

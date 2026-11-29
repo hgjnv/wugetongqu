@@ -369,6 +369,32 @@ async function main() {
       avatar: true
     });
 
+    const pet = await evaluate(client, `(async()=>{
+      selectPet('mochi');
+      feedPet();
+      playWithPet();
+      await syncNow();
+      const me=await api('/api/me');
+      return {
+        stars:S.stars,
+        active:S.petActive,
+        synced:me.user.progress.petActive,
+        exp:S.petData.mochi.exp,
+        level:petLevel(S.petData.mochi.exp),
+        cards:document.querySelectorAll('.pet-card').length,
+        visible:!document.getElementById('petCompanion').hidden
+      };
+    })()`);
+    assert.deepEqual(pet, {
+      stars: 75,
+      active: 'mochi',
+      synced: 'mochi',
+      exp: 18,
+      level: 1,
+      cards: 8,
+      visible: true
+    });
+
     await evaluate(client, `(async()=>{
       openCompose();
       document.getElementById('cpTitle').value='本机论坛测试';
