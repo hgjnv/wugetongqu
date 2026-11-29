@@ -395,6 +395,32 @@ async function main() {
       visible: true
     });
 
+    const machine = await evaluate(client, `(async()=>{
+      const stage=document.createElement('div');
+      const controls=document.createElement('div');
+      document.body.appendChild(stage);
+      document.body.appendChild(controls);
+      simSimpleMachine(stage,controls);
+      maReset();
+      await new Promise(resolve=>setTimeout(resolve,450));
+      const moving=document.getElementById('maRise').textContent;
+      await new Promise(resolve=>setTimeout(resolve,1250));
+      const result={
+        moving,
+        reset:moving!=='0 cm',
+        rise:document.getElementById('maRise').textContent,
+        step:document.getElementById('maStep').textContent,
+        nextDisabled:document.getElementById('maBtn').disabled
+      };
+      __cleanupSim();
+      stage.remove();controls.remove();
+      return result;
+    })()`);
+    assert.equal(machine.reset, true);
+    assert.equal(machine.rise, '0 cm');
+    assert.match(machine.step, /第 1 步/);
+    assert.equal(machine.nextDisabled, false);
+
     await evaluate(client, `(async()=>{
       openCompose();
       document.getElementById('cpTitle').value='本机论坛测试';

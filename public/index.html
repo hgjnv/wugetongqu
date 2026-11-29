@@ -2589,7 +2589,7 @@ function simEclipse(st,ct){
 /* 滑轮斜面：鼠标拖动把手，用力与距离实时联动 */
 function simSimpleMachine(st,ct){
   st.className='sim-stage scene-machine';
-  let mode=0,t=0,dragging=false,dragStart=null;
+  let mode=0,t=0,dragging=false,dragStart=null,animId=null,animating=false;
   const cfg=[
     {title:'直接提升',pct:100,factor:1,step:'第 1 步：直接把重物提起来',note:'直接提重物要用完整的力'},
     {title:'定滑轮',pct:100,factor:1,step:'第 2 步：把滑轮固定在高处',note:'不省力，但能改变用力方向'},
@@ -2613,7 +2613,7 @@ function simSimpleMachine(st,ct){
     <text id="maNote" x="416" y="194" fill="#4A5C70" font-size="11" font-weight="700"></text>
     <text id="maStep" x="416" y="232" fill="#8A6A3E" font-size="11" font-weight="800">第 1 步：直接把重物提起来</text>
   </svg>`;
-  ct.innerHTML=`<button class="btn btn-primary" id="maBtn" onclick="maNext()">${ic('arrow')} 换一种方法</button><button class="btn btn-ghost" onclick="maReset()">${ic('refresh')} 重新开始</button>`;
+  ct.innerHTML=`<button class="btn btn-primary" id="maBtn" onclick="maNext()">${ic('arrow')} 换一种方法</button><button class="btn btn-ghost" onclick="maDemo()">${ic('play')} 自动演示</button><button class="btn btn-ghost" onclick="maReset()">${ic('refresh')} 重新开始</button>`;
   const svg=st.querySelector('svg');
   const el=id=>document.getElementById(id);
   const handle=(x,y,tipX,tipY,tip)=>`<g data-handle="1" style="cursor:grab">${tip?`<text x="${tipX}" y="${tipY}" fill="#8A6A3E" font-size="11" font-weight="800">${tip}</text>`:''}<circle cx="${x}" cy="${y}" r="15" fill="#FFFFFF" stroke="#C9523E" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#C9523E" font-size="13" font-weight="900">拉</text></g>`;
@@ -2648,9 +2648,32 @@ function simSimpleMachine(st,ct){
     const btn=el('maBtn');if(btn){btn.disabled=mode>=3;btn.innerHTML=mode>=3?ic('check')+' 四种方法都看完了':ic('arrow')+' 换一种方法'}
     drawScene();
   };
+  const stopAnimation=()=>{
+    if(animId!==null)cancelAnimationFrame(animId);
+    animId=null;animating=false;
+  };
+  const animateTo=(target,duration,done)=>{
+    stopAnimation();
+    const from=t,start=performance.now();
+    animating=true;
+    const frame=now=>{
+      const k=Math.min(1,(now-start)/duration);
+      const eased=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+      t=from+(target-from)*eased;
+      update();
+      if(k<1){
+        animId=requestAnimationFrame(frame);
+      }else{
+        animId=null;animating=false;t=target;update();
+        if(done)done();
+      }
+    };
+    animId=requestAnimationFrame(frame);
+  };
   const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
   svg.addEventListener('pointerdown',e=>{
     if(!e.target.closest('[data-handle]'))return;
+    stopAnimation();
     dragging=true;dragStart={p:pt(e),t:t};
     try{svg.setPointerCapture(e.pointerId)}catch(_){}
     e.preventDefault();
@@ -2672,11 +2695,33 @@ function simSimpleMachine(st,ct){
   };
   svg.addEventListener('pointerup',end);
   svg.addEventListener('pointercancel',end);
-  window.__cleanupSim=()=>{dragging=false;dragStart=null};
-  window.maNext=()=>{mode=Math.min(mode+1,3);t=0;update();simFeedback(cfg[mode].note);if(mode>=3)simDone()};
-  window.maReset=()=>{t=0;update();simFeedback('回到起点，再拖一拖把手，看看用力有什么不一样。')};
+  window.__cleanupSim=()=>{stopAnimation();dragging=false;dragStart=null};
+  window.maNext=()=>{
+    stopAnimation();
+    mode=Math.min(mode+1,3);t=0;update();
+    simFeedback(cfg[mode].note+'。正在自动演示。');
+    animateTo(1,720,()=>{
+      simFeedback('演示完成。也可以拖动橙色「拉」把手，自己试一遍。');
+      if(mode===3)simDone();
+    });
+  };
+  window.maDemo=()=>{
+    stopAnimation();
+    if(t>.98){t=0;update()}
+    simFeedback('正在演示「'+cfg[mode].title+'」，看看重物怎样移动。');
+    animateTo(1,950,()=>simFeedback('演示完成，拖动橙色把手可以自己试试。'));
+  };
+  window.maReset=()=>{
+    stopAnimation();
+    mode=0;t=0;dragging=false;dragStart=null;update();
+    simFeedback('已回到第 1 步。先看一遍直接提升的动画，再拖动把手试试。');
+    animateTo(1,700,()=>{
+      setTimeout(()=>animateTo(0,480,()=>simFeedback('已回到起点。拖动橙色把手，看看用力有什么不一样。')),260);
+    });
+  };
   update();
   simFeedback('拖动橙色的「拉」把手，右边的数值会跟着变化。四种方法都试一遍，比较哪种更省力。');
+  setTimeout(()=>{if(!dragging&&!animating)animateTo(.28,800,()=>animateTo(0,520))},450);
 }
 
 </script>
