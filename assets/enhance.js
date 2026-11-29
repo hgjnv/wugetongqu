@@ -16,11 +16,21 @@ const THEMES=[
 const OUTFITS=[
   {id:'none',name:'自然装扮',desc:'清清爽爽，保持原样',price:0,mark:'我'},
   {id:'star',name:'星星光环',desc:'闪闪发光的探索者',price:20,mark:'★'},
+  {id:'bubble',name:'泡泡光环',desc:'像实验气泡一样轻盈',price:25,mark:'○'},
   {id:'rainbow',name:'彩虹光圈',desc:'把好运戴在头像上',price:35,mark:'◒'},
+  {id:'moon',name:'月光守护',desc:'安静的夜空探索者',price:45,mark:'🌙'},
   {id:'flower',name:'春日花环',desc:'带来一整天的好心情',price:50,mark:'✿'},
+  {id:'flame',name:'火焰能量',desc:'热情满满的实验精神',price:55,mark:'🔥'},
   {id:'space',name:'星际头盔',desc:'向宇宙出发的小科学家',price:70,mark:'🪐'},
-  {id:'lightning',name:'闪电能量',desc:'灵感迸发的实验时刻',price:90,mark:'⚡'},
-  {id:'crown',name:'科学家皇冠',desc:'给最认真探索的你',price:120,mark:'♛'}
+  {id:'rocket',name:'火箭先锋',desc:'点火，向新发现出发',price:80,mark:'🚀'},
+  {id:'dino',name:'恐龙伙伴',desc:'和远古朋友一起探索',price:90,mark:'🦖'},
+  {id:'lightning',name:'闪电能量',desc:'灵感迸发的实验时刻',price:100,mark:'⚡'},
+  {id:'robot',name:'机器人天线',desc:'接收来自未来的好点子',price:110,mark:'🤖'},
+  {id:'crown',name:'科学家皇冠',desc:'给最认真探索的你',price:120,mark:'♛'},
+  {id:'comet',name:'流星尾迹',desc:'拖着好奇心飞过夜空',price:140,mark:'☄'},
+  {id:'microscope',name:'微观探索',desc:'发现看不见的小世界',price:160,mark:'🔬'},
+  {id:'planet',name:'行星轨道',desc:'让地球绕着你转一圈',price:180,mark:'🌍'},
+  {id:'galaxy',name:'银河领航',desc:'收藏一整片闪亮星河',price:200,mark:'🌌'}
 ];
 function outfitOwned(id){
   return id==='none'||(Array.isArray(S.ownedOutfits)&&S.ownedOutfits.includes(id));
