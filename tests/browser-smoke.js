@@ -344,6 +344,31 @@ async function main() {
     })()`);
     assert.deepEqual(account, { name: '本机测试', stars: 3, token: true });
 
+    const outfit = await evaluate(client, `(async()=>{
+      window.confirm=()=>true;
+      S.stars=100;
+      save();
+      chooseOutfit('star');
+      await syncNow();
+      const me=await api('/api/me');
+      return {
+        stars:S.stars,
+        active:S.activeOutfit,
+        owned:S.ownedOutfits.includes('star'),
+        synced:me.user.progress.activeOutfit,
+        cards:document.querySelectorAll('.outfit-card').length,
+        avatar:!!document.querySelector('#userChip .outfit-star')
+      };
+    })()`);
+    assert.deepEqual(outfit, {
+      stars: 80,
+      active: 'star',
+      owned: true,
+      synced: 'star',
+      cards: 7,
+      avatar: true
+    });
+
     await evaluate(client, `(async()=>{
       openCompose();
       document.getElementById('cpTitle').value='本机论坛测试';

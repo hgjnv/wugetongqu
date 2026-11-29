@@ -10,8 +10,8 @@
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <title>格物童趣 ， 小学科学实验与科普平台</title>
-<link rel="stylesheet" href="assets/workbook.css?v=20261129b1">
-<link rel="stylesheet" href="assets/modern.css?v=20261129b1">
+<link rel="stylesheet" href="assets/workbook.css?v=20261129b2">
+<link rel="stylesheet" href="assets/modern.css?v=20261129b2">
 </head>
 <body>
 <header class="topbar">
@@ -335,10 +335,14 @@ async function api(path,opts){
 }
 
 /* ==================== 状态管理 ==================== */
-const DEFAULT_STATE=()=>({done:[],favs:[],notes:{},stars:0,quizCorrect:0,quizDone:[],noteCount:0,tasksDone:[],readArticles:[],gamesDone:{},learned:[],lastPage:'home',theme:'fresh'});
+const DEFAULT_STATE=()=>({done:[],favs:[],notes:{},stars:0,quizCorrect:0,quizDone:[],noteCount:0,tasksDone:[],readArticles:[],gamesDone:{},learned:[],lastPage:'home',theme:'fresh',ownedOutfits:[],activeOutfit:'none'});
 /* 设置弹窗钩子：重置进度（保留账号）、主题安静切换 */
 window.KSL_resetProgress=()=>{
+  const keepOutfits=Array.isArray(S.ownedOutfits)?S.ownedOutfits.slice():[];
+  const keepActive=S.activeOutfit||'none';
   Object.assign(S,DEFAULT_STATE());
+  S.ownedOutfits=keepOutfits;
+  S.activeOutfit=keepActive;
   try{localStorage.removeItem(KEY+'_badges')}catch(e){}
   save();
   if(window.applyTheme)window.applyTheme();
@@ -419,13 +423,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 /* 有图片显示图片，没有就显示昵称首字 + 底色 */
 function avatarHTML(u, cls, icon, extra){
   const c=cls||'uc-av', bg=(u&&u.color)||'#F2D160';
+  const outfitId=u&&USER&&u.id===USER.id&&typeof window.KSL_activeOutfit==='function'?window.KSL_activeOutfit():'none';
+  const outfit=' outfit-'+outfitId;
+  const decoration=outfitId!=='none'?'<i class="outfit-deco" aria-hidden="true"></i>':'';
   if(u&&u.avatar){
     const source=kslMediaURL(u.avatar);
     const version=u.avatarAt&&!source.startsWith('data:')?'?v='+u.avatarAt:'';
-    return `<span class="${c} av-img${extra?' '+extra:''}" style="background:${bg}"><img src="${esc(source)}${version}" alt="${esc(u.name||'头像')}"></span>`;
+    return `<span class="${c} av-img user-outfit${outfit}${extra?' '+extra:''}" style="background:${bg}"><img src="${esc(source)}${version}" alt="${esc(u.name||'头像')}">${decoration}</span>`;
   }
   const inner=u&&u.name?esc(u.name.slice(0,1)):ic(icon||'user');
-  return `<span class="${c}${extra?' '+extra:''}" style="background:${bg}">${inner}</span>`;
+  return `<span class="${c} user-outfit${outfit}${extra?' '+extra:''}" style="background:${bg}">${inner}${decoration}</span>`;
 }
 /* 读图片、居中裁成正方形、压成小体积 JPEG */
 function readAvatarFile(file, cb){
@@ -2669,7 +2676,7 @@ function simSimpleMachine(st,ct){
 <script src="assets/orig-data.js?v=20261128r"></script>
 <script src="assets/integration.js?v=20261128t"></script>
 <script src="assets/forum.js?v=20261128r"></script>
-<script src="assets/enhance.js?v=20261128r"></script>
+<script src="assets/enhance.js?v=20261129b2"></script>
 <script src="assets/i18n.js?v=20261128r"></script>
 </body>
 </html>

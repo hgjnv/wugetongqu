@@ -13,6 +13,49 @@ const THEMES=[
   {id:'dream',name:'梦幻紫',  need:9,  c1:'#9b5cf0',c2:'#8342d8',c3:'#d6b6ff'},
   {id:'night',name:'星夜蓝',  need:12, c1:'#4f6bed',c2:'#3b56d4',c3:'#a9b8ff'}
 ];
+const OUTFITS=[
+  {id:'none',name:'自然装扮',desc:'清清爽爽，保持原样',price:0,mark:'我'},
+  {id:'star',name:'星星光环',desc:'闪闪发光的探索者',price:20,mark:'★'},
+  {id:'rainbow',name:'彩虹光圈',desc:'把好运戴在头像上',price:35,mark:'◒'},
+  {id:'flower',name:'春日花环',desc:'带来一整天的好心情',price:50,mark:'✿'},
+  {id:'space',name:'星际头盔',desc:'向宇宙出发的小科学家',price:70,mark:'🪐'},
+  {id:'lightning',name:'闪电能量',desc:'灵感迸发的实验时刻',price:90,mark:'⚡'},
+  {id:'crown',name:'科学家皇冠',desc:'给最认真探索的你',price:120,mark:'♛'}
+];
+function outfitOwned(id){
+  return id==='none'||(Array.isArray(S.ownedOutfits)&&S.ownedOutfits.includes(id));
+}
+function activeOutfit(){
+  const id=S.activeOutfit||'none';
+  return outfitOwned(id)?id:'none';
+}
+function chooseOutfit(id){
+  const item=OUTFITS.find(x=>x.id===id);
+  if(!item)return;
+  if(!outfitOwned(id)){
+    if((S.stars||0)<item.price){
+      toast('还差 '+(item.price-(S.stars||0))+' 颗星星，再去做实验吧');
+      return;
+    }
+    if(!confirm('用 '+item.price+' 颗星星兑换「'+item.name+'」吗？'))return;
+    S.stars-=item.price;
+    S.ownedOutfits=Array.isArray(S.ownedOutfits)?S.ownedOutfits.slice():[];
+    if(!S.ownedOutfits.includes(id))S.ownedOutfits.push(id);
+    S.activeOutfit=id;
+    save();updateStars();renderNav();confetti();
+    toast('兑换成功，已换上「'+item.name+'」');
+  }else{
+    if(activeOutfit()===id){toast('正在使用「'+item.name+'」');return}
+    S.activeOutfit=id;
+    save();renderNav();
+    toast('已换上「'+item.name+'」');
+  }
+  viewMe(document.getElementById('app'));
+}
+function outfitPreview(item){
+  const avatar=USER&&USER.avatar?`<img src="${esc(kslMediaURL(USER.avatar))}${USER.avatarAt&&!String(kslMediaURL(USER.avatar)).startsWith('data:')?'?v='+USER.avatarAt:''}" alt="">`:item.mark;
+  return `<span class="outfit-demo outfit-${item.id}">${avatar}${item.id!=='none'?'<i class="outfit-deco" aria-hidden="true"></i>':''}</span>`;
+}
 function themeUnlocked(t){return (S.done||[]).length>=t.need}
 function applyTheme(){
   let id=S.theme;
@@ -118,6 +161,15 @@ viewMe=function(app){
   let html=`<div class="profile-hero">${avatarHTML(USER||{color:'#fff'},'avatar','user')}<div class="profile-info"><div style="font-size:13px;opacity:.9;font-weight:700">小小科学家档案</div><h2>${S.profileName}</h2><p>已完成 ${S.done.length} 个实验 ， 获得 ${S.stars} 颗星星 ， 进度 ${pct}%</p><div class="level-bar"><i style="width:${pct}%"></i></div></div></div>
    <div class="panel panel-pad" style="margin-top:18px"><h3>${ic('user')} 我的名字</h3><p style="font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:12px">这里就是账号昵称，切换账号时用它，观察记录上也署这个名。改了会保存在${savedAt}。</p>
      <div class="btn-row"><input class="name-input" id="profileNameInput" maxlength="12" value="${S.profileName}" placeholder="写下你的名字"><button class="btn btn-primary" onclick="setProfileName()">${ic('check')} 保存名字</button></div></div>
+   <div class="section outfit-shop" id="outfitShop" style="margin-top:22px"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:#F2D160">${ic('sparkle')}</div><div><h2>装扮商店</h2><p>用做实验获得的星星，兑换专属头像装扮</p></div></div><span class="shop-balance">${ic('star')} ${S.stars} 星</span></div>
+     <div class="outfit-grid">${OUTFITS.map(o=>{const owned=outfitOwned(o.id),on=activeOutfit()===o.id,short=!owned&&S.stars<o.price;return`<button type="button" class="outfit-card ${on?'active':''} ${owned?'owned':''} ${short?'short':''}" onclick="chooseOutfit('${o.id}')">
+       <span class="outfit-card-tag">${on?'使用中':owned?'已拥有':'待兑换'}</span>
+       ${outfitPreview(o)}
+       <b>${o.name}</b><small>${o.desc}</small>
+       <span class="outfit-price">${owned?(on?'正在佩戴':'点击使用'):`${o.price} ★ 兑换`}</span>
+     </button>`}).join('')}</div>
+     <div class="outfit-tip">${ic('info')} 装扮购买后会永久保留，换设备登录同一账号也能继续使用。</div>
+   </div>
    <div class="section" style="margin-top:22px"><div class="sec-head"><div class="sec-title"><div class="sec-ico" style="background:var(--brand-soft)">${ic('sparkle')}</div><div><h2>主题工坊</h2><p>完成更多实验，解锁新装扮</p></div></div></div>
      <div class="panel panel-pad">
        <div class="theme-grid">${THEMES.map(t=>{const un=themeUnlocked(t),on=(S.theme||'fresh')===t.id;return`<div class="theme-card ${on?'active':''} ${un?'':'locked'}" onclick="setTheme('${t.id}')">
@@ -154,7 +206,9 @@ function setThemeQuiet(id){
 }
 window.KSL_setThemeQuiet=setThemeQuiet;
 window.KSL_themes=()=>THEMES.map(t=>({id:t.id,name:t.name,need:t.need,unlocked:themeUnlocked(t),active:(S.theme||'fresh')===t.id,c1:t.c1,c2:t.c2,c3:t.c3}));
-Object.assign(window,{asNote,noteList,saveNote,deleteNote,setProfileName,setTheme,applyTheme,THEMES});
+window.KSL_activeOutfit=activeOutfit;
+window.chooseOutfit=chooseOutfit;
+Object.assign(window,{asNote,noteList,saveNote,deleteNote,setProfileName,setTheme,applyTheme,THEMES,OUTFITS});
 
 /* ---------- 10. 启动 ---------- */
 applyTheme();
