@@ -8,6 +8,7 @@
 @font-face{font-family:MaoKen;src:url('Maoken.ttf') format('truetype');font-display:swap;unicode-range:U+0-7F,U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FE30-FE4F,U+FF01-FF5E,U+FF61-FFEF}
 @font-face{font-family:NotoSansSite;src:url('NotoSansSC-Site.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
 @font-face{font-family:ZCOOLSite;src:url('ZCOOLQingKe-Site.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:ShanHaiYanHuo;src:url('ShanHaiXiaRiYanHuo-Site.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 
 :root{
   --paper:#F5F5F0; --white:#FFFFFF; --cream:#FBF7EC;
@@ -21,8 +22,8 @@
   --sh-lg:8px 8px 0 rgba(26,26,26,.12);
   --sh-xl:11px 11px 0 rgba(26,26,26,.14);
   --r-sm:16px; --r:24px; --r-lg:30px; --r-xl:38px;
-  --display:"ZCOOLSite","NotoSansSite","PingFang SC","Microsoft YaHei",sans-serif;
-  --body:"NotoSansSite","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  --display:"ShanHaiYanHuo","NotoSansSite","PingFang SC","Microsoft YaHei",sans-serif;
+  --body:"ShanHaiYanHuo","NotoSansSite","PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea,a{-webkit-tap-highlight-color:transparent}
@@ -32,6 +33,7 @@ html{scroll-behavior:smooth}
 body{
   font-family:var(--body);color:var(--ink);background:var(--paper);
   min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;letter-spacing:0;
+  font-synthesis:none;
 }
 button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;letter-spacing:0}
 button{cursor:pointer;border:none;background:none}
@@ -58,7 +60,7 @@ svg{display:block}
 .mainnav{display:flex;align-items:center;gap:3px;background:#fff;padding:5px;border:1.5px solid var(--line);border-radius:999px;box-shadow:var(--sh);margin:0 auto}
 .navpill{
   display:flex;align-items:center;gap:7px;padding:9px 17px;border-radius:999px;
-  font-weight:650;font-size:12px;color:var(--ink);transition:.2s;white-space:nowrap;
+  font-weight:400;font-size:12px;color:var(--ink);transition:.2s;white-space:nowrap;
 }
 .navpill svg{width:16px;height:16px;stroke-width:2.3}
 .navpill:hover{background:var(--paper)}
@@ -234,7 +236,7 @@ svg{display:block}
 .principle-box strong{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .note-area{width:100%;min-height:100px;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;resize:vertical;outline:none;font-size:13px;line-height:1.6;background:var(--paper);font-weight:600}
 .note-area:focus{box-shadow:var(--sh)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:650;font-family:var(--body);font-size:17px;transition:.2s;border:1.5px solid var(--line)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:999px;font-weight:400;font-family:var(--body);font-size:17px;transition:.2s;border:1.5px solid var(--line)}
 .btn svg{width:17px;height:17px;stroke-width:2.4}
 .btn-primary{background:var(--ink);color:#fff;box-shadow:var(--sh)}
 .btn-ghost{background:#fff;color:var(--ink);box-shadow:var(--sh)}
