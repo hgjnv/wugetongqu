@@ -388,7 +388,13 @@ async function main() {
 
     const pet = await evaluate(client, `(async()=>{
       selectPet('mochi');
+      await new Promise(resolve=>setTimeout(resolve,100));
+      document.getElementById('petCenter').scrollIntoView({block:'start'});
+      await new Promise(resolve=>setTimeout(resolve,100));
+      const scrollBefore=scrollY;
       feedPet();
+      await new Promise(resolve=>setTimeout(resolve,150));
+      const scrollAfter=scrollY;
       playWithPet();
       await syncNow();
       const me=await api('/api/me');
@@ -399,7 +405,9 @@ async function main() {
         exp:S.petData.mochi.exp,
         level:petLevel(S.petData.mochi.exp),
         cards:document.querySelectorAll('.pet-card').length,
-        visible:!document.getElementById('petCompanion').hidden
+        visible:!document.getElementById('petCompanion').hidden,
+        scrollBefore,
+        scrollAfter
       };
     })()`);
     assert.deepEqual(pet, {
@@ -409,8 +417,12 @@ async function main() {
       exp: 18,
       level: 1,
       cards: 8,
-      visible: true
+      visible: true,
+      scrollBefore: pet.scrollBefore,
+      scrollAfter: pet.scrollAfter
     });
+    assert.ok(pet.scrollBefore > 50, JSON.stringify(pet));
+    assert.ok(Math.abs(pet.scrollAfter - pet.scrollBefore) <= 2, JSON.stringify(pet));
 
     const machine = await evaluate(client, `(async()=>{
       const stage=document.createElement('div');
