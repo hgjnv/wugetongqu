@@ -372,7 +372,6 @@
   function mountSettingsBtn(){
     var host=document.getElementById('helpBtn');
     if(!host||document.getElementById('settingsBtn')) return;
-    var oldUser=document.getElementById('userChip'); if(oldUser) oldUser.style.display='none';
     var oldLang=document.getElementById('langBtn'); if(oldLang) oldLang.remove();
     var btn=document.createElement('button');
     btn.className='icon-btn settings-btn';
