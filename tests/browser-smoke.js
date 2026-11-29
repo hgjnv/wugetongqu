@@ -225,6 +225,12 @@ async function main() {
       appReady: true,
       title: '格物童趣 ， 小学科学实验与科普平台'
     });
+    const guestAccountChip = await evaluate(client, `(()=>{
+      const chip=document.getElementById('userChip');
+      return {display:getComputedStyle(chip).display,text:chip.textContent.replace(/\\s+/g,' ').trim()};
+    })()`);
+    assert.notEqual(guestAccountChip.display, 'none');
+    assert.match(guestAccountChip.text, /登录/);
 
     const fontFamilies = await evaluate(client, `(async()=>{
       await document.fonts.load('400 16px ShanHaiYanHuo');
@@ -343,6 +349,17 @@ async function main() {
       };
     })()`);
     assert.deepEqual(account, { name: '本机测试', stars: 3, token: true });
+    const signedAccountChip = await evaluate(client, `(()=>{
+      const chip=document.getElementById('userChip');
+      return {
+        display:getComputedStyle(chip).display,
+        name:chip.querySelector('.uc-txt b')?.textContent||'',
+        avatar:!!chip.querySelector('.uc-av')
+      };
+    })()`);
+    assert.notEqual(signedAccountChip.display, 'none');
+    assert.equal(signedAccountChip.name, '本机测试');
+    assert.equal(signedAccountChip.avatar, true);
 
     const outfit = await evaluate(client, `(async()=>{
       window.confirm=()=>true;
