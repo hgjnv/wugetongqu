@@ -95,7 +95,7 @@ function selectPet(id){
     S.petActive=id;
     S.petData=Object.assign({},S.petData,{[id]:decayedPet(id)});
     save();renderPetCompanion();toast('「'+pet.name+'」来陪你探索啦');
-    viewMe(document.getElementById('app'));
+    rerenderGrowthPage();
     return;
   }
   if((S.stars||0)<pet.price){
@@ -111,7 +111,7 @@ function selectPet(id){
   S.petActive=id;
   save();updateStars();renderPetCompanion();confetti();
   toast('领养成功，「'+pet.name+'」会陪你一起做实验');
-  viewMe(document.getElementById('app'));
+  rerenderGrowthPage();
 }
 function careForPet(kind){
   const id=activePet();
@@ -134,7 +134,7 @@ function careForPet(kind){
   S.stars-=cost;
   save();updateStars();renderPetCompanion();petActionEffect();
   toast(kind==='feed'?'吃饱啦，经验 +8':'玩得真开心，经验 +10');
-  viewMe(document.getElementById('app'));
+  rerenderGrowthPage();
 }
 function feedPet(){careForPet('feed')}
 function playWithPet(){careForPet('play')}
@@ -211,7 +211,7 @@ function chooseOutfit(id){
     save();renderNav();
     toast('已换上「'+item.name+'」');
   }
-  viewMe(document.getElementById('app'));
+  rerenderGrowthPage();
 }
 function outfitPreview(item){
   const avatar=USER&&USER.avatar?`<img src="${esc(kslMediaURL(USER.avatar))}${USER.avatarAt&&!String(kslMediaURL(USER.avatar)).startsWith('data:')?'?v='+USER.avatarAt:''}" alt="">`:item.mark;
@@ -229,7 +229,7 @@ function setTheme(id){
   const t=THEMES.find(x=>x.id===id);
   if(!t)return;
   if(!themeUnlocked(t)){applyTheme();toast('再完成 '+(t.need-(S.done||[]).length)+' 个实验就能解锁「'+t.name+'」');return}
-  S.theme=id;save();applyTheme();toast('已切换到「'+t.name+'」主题');viewMe(document.getElementById('app'));
+  S.theme=id;save();applyTheme();toast('已切换到「'+t.name+'」主题');rerenderGrowthPage();
 }
 // 包装实验完成：检测新解锁主题
 const _completeExp=completeExp;
@@ -309,6 +309,11 @@ function renderPage(app,html){
   app.innerHTML=`<div class="page">${html}</div>`;
   renderNav();window.scrollTo({top:0,behavior:'instant'});
   renderPetCompanion();
+}
+function rerenderGrowthPage(){
+  const y=window.scrollY;
+  viewMe(document.getElementById('app'));
+  requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'instant'}));
 }
 
 /* ---------- 5. 我的成长：名字、时间、作者、可删除 ---------- */
